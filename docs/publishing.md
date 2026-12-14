@@ -23,11 +23,26 @@ the major version.
    `ghcr.io/ryandavila/kasabuena` with tag `X.Y.Z` and eligible aliases.
    The GitHub release can appear before the images are available.
 
-Before enabling this workflow, set the Actions secret `RELEASE_PR_TOKEN`
-to a fine-grained token from the personal repository owner, restricted to
-KasaBuena with Contents, Issues and Pull requests read/write. Rotate it
-before expiry. Release PRs will be authored by the token owner. GitHub
-[limits fine-grained tokens for collaborators](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
+## Set up release PR checks
+
+Before merging the workflow, sign in as the personal repository owner.
+GitHub [limits fine-grained tokens for collaborators](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
+New release PRs will be authored by the token owner.
+
+1. [Create a fine-grained token](https://github.com/settings/personal-access-tokens/new).
+   Name it `KasaBuena release PRs`, choose `ryandavila` as resource owner,
+   and set an expiration. Rotate the token before that date.
+2. Choose **Only select repositories** and select **KasaBuena**. Give
+   **Contents**, **Issues** and **Pull requests** read and write access.
+   Keep the required read-only Metadata permission and leave other permissions
+   unset.
+3. Generate the token. Copy it directly into a [new Actions repository
+   secret](https://github.com/ryandavila/KasaBuena/settings/secrets/actions/new)
+   named `RELEASE_PR_TOKEN`. Keep the token out of logs, issues and chat.
+4. Confirm the secret name appears in repository settings. After merge,
+   check that Release Please updates the release branch and that its latest
+   commit gets one CI run without approval. Repeat when a new release PR opens.
+
 GitHub requires approval for PR events generated with
 `GITHUB_TOKEN`, so the PR step fails explicitly if the secret is absent.
 Tagging and the publisher dispatch still use `GITHUB_TOKEN` to avoid a

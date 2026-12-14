@@ -463,3 +463,22 @@ failures. Uncaught error messages may contain application-specific text.
 The observability rollout implements plan phases 0, 1, 2, 4 and 5. Prometheus
 metrics (phase 3) and OpenTelemetry tracing (phase 6) remain deferred: ordinary
 operation and diagnostics require no external monitoring services.
+
+### Reproduce CI and measure changes
+
+After `just setup`, install actionlint (CI uses v1.7.12) and ShellCheck
+and start Docker. Use `just verify` for the workflow and shell checks,
+formatting, lint, types, unit coverage, Playwright and the native production
+smoke test. Use `just coverage` for line coverage alone. The CI check summary
+shows both suites without enforcing a minimum.
+
+Run `just pre-commit` for a staged-file check. To opt into this hook on every
+commit, first check `git config --get core.hooksPath` and any existing
+hooks under `.git/hooks`. If no other hooks are in use, run
+`git config --local core.hooksPath .githooks`. Undo this setting with
+`git config --local --unset core.hooksPath`.
+
+Run `just profile` for local image size, aggregate frontend asset sizes and
+50 warm API requests per endpoint. It uses isolated fake devices and does
+not measure device or LAN latency. See the [product roadmap](docs/product.md)
+for the first measurements and proposed work.

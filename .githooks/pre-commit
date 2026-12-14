@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Lint the staged bytes even when a file has additional unstaged edits.
+set -euo pipefail
+git diff --cached --check
+while IFS= read -r -d '' file; do
+    case "$file" in
+        *.py)
+            git show ":$file" | uv run --locked ruff check --no-fix --stdin-filename "$file" -
+            git show ":$file" | uv run --locked ruff format --check --stdin-filename "$file" -
+            ;;
+        web/*.ts|web/*.svelte|web/*.js|web/*.css|web/*.json)
+            git show ":$file" | (cd web && ./node_modules/.bin/prettier --check --stdin-filepath "${file#web/}")
+            ;;
+        scripts/*.sh|.githooks/pre-commit)
+            git show ":$file" | shellcheck -
+            ;;
+        .github/workflows/*.yml|.github/workflows/*.yaml)
+            git show ":$file" | actionlint -stdin-filename "$file" -
+            ;;
+    esac
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)

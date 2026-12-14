@@ -127,17 +127,23 @@ and signing were skipped.
   four pull commands. GitHub’s rendered summary was unavailable anonymously.
 - [ ] **14. Schedule rescans.** Periodically scan published images for newly
   disclosed vulnerabilities and report actionable findings without duplicates.
-  Added [Tuesday scans](.github/workflows/rescan.yml) for all minor lines.
-  The local GHCR scan found 34 fixable high/critical package-version findings
-  on 1.0 and none on 1.1.1. Confirm the first scheduled run after merge.
+  [Tuesday scans](.github/workflows/rescan.yml) cover supported lines starting
+  at 1.1. The [manual verification](https://github.com/ryandavila/KasaBuena/actions/runs/49216643348)
+  scanned both 1.1.2 platforms once across `1.1` and `latest`, with zero fixable
+  high or critical findings. Confirm the first scheduled event separately.
 
 ### Release hardening
 
 - [x] Confirm [signed index provenance](docs/publishing.md#verify-signed-release-identity)
   for [v1.1.2][release112]. Verified the signature and workflow identity
   independently. The v1.1.1 image predates signing.
-- [ ] Decide whether to backport fixes for 1.0 or retire that line. Prefer
-  v1.1.2 over 1.0 for current deployments.
+- [x] Retire 1.0.x effective December 14, 2026. The
+  [previous scan](https://github.com/ryandavila/KasaBuena/actions/runs/49208100872)
+  flagged 34 fixable high or critical package-version findings on 1.0.
+  The historical `v1.0.0` Git tag and GHCR `1.0` and `1.0.0` tags remain intact.
+  Follow the [1.1.2 upgrade guide](README.md#upgrade-from-10-to-112).
+  An isolated migration retained energy history and confirmed non-root
+  database and log writes on the published 1.1.2 image.
 
 ### Verification
 

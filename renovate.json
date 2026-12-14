@@ -1,0 +1,75 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "timezone": "America/New_York",
+  "schedule": ["* 0-5 * * 1"],
+  "dependencyDashboard": { "enabled": true },
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": "deps",
+  "separateMajorMinor": true,
+  "separateMinorPatch": true,
+  "automerge": false,
+  "automergeType": "pr",
+  "platformAutomerge": false,
+  "ignoreTests": false,
+  "rebaseWhen": "behind-base-branch",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* 0-5 * * 1"],
+    "automerge": false
+  },
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "schedule": ["at any time"],
+    "prCreation": "immediate",
+    "automerge": false,
+    "groupName": null
+  },
+  "packageRules": [
+    {
+      "matchManagers": ["pep621"],
+      "matchPackageNames": ["!ty"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "matchManagers": ["pep621"],
+      "matchPackageNames": ["ty"],
+      "allowedVersions": ">=1.0,<1.1"
+    },
+    {
+      "matchManagers": ["bun"],
+      "matchDepNames": ["typescript"],
+      "allowedVersions": "<7 || >=7.1.0"
+    },
+    {
+      "matchManagers": ["pep621", "bun", "github-actions", "dockerfile"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    },
+    {
+      "matchManagers": ["pep621"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "Python dependencies ({{updateType}})"
+    },
+    {
+      "matchManagers": ["bun"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "frontend dependencies ({{updateType}})"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "GitHub Actions ({{updateType}})"
+    },
+    {
+      "matchManagers": ["dockerfile"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "Docker images ({{updateType}})"
+    },
+    {
+      "matchDepNames": ["python"],
+      "groupName": "Python runtime",
+      "automerge": false
+    }
+  ]
+}

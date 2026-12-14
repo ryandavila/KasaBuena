@@ -1,0 +1,23 @@
+# Dependency updates
+
+The hosted Renovate app reads [renovate.json](../renovate.json) on the default
+branch. It needs repository access. The Dependency Dashboard issue shows
+pending work when the app is active.
+
+- Routine PRs open on Mondays from midnight to 6 a.m. in New York.
+- Python packages, frontend packages, Docker images and GitHub Actions each
+  get separate patch and minor groups. Only regular patch PRs qualify for
+  Renovate-managed auto-merge after passing checks.
+- Review minor updates, individual major updates and weekly lockfile
+  maintenance manually. Review Python runtime changes together across
+  `.python-version`, the Docker image and the project minimum. CI uses the
+  checkout's Python pin. Check the Ruff target and classifier on minor upgrades.
+- GitHub vulnerability alerts bypass the weekly window and open for review
+  on the next Renovate run. Keep Dependabot alerts enabled.
+- Keep ty on the requested 1.0 series. The main TypeScript package skips 7.0
+  because SvelteKit requires 7.1 or later for its native API. The separate
+  native checker can still receive 7.0 patches.
+
+Run `just ci`, `just e2e` and `just docker-smoke` to reproduce the checks.
+CI installs from both committed lockfiles. To update dependencies locally,
+regenerate the affected lockfile with uv or Bun and commit it with its manifest.

@@ -1,5 +1,5 @@
 # Stage 1: build the SvelteKit frontend into a static SPA (web/build).
-FROM oven/bun:1 AS web
+FROM oven/bun:1.4.5 AS web
 WORKDIR /web
 COPY web/package.json web/bun.lock ./
 RUN bun install --frozen-lockfile
@@ -12,7 +12,7 @@ FROM python:3.15.3-slim
 WORKDIR /app
 
 # Install uv
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /bin/uv
 
 # Install Python dependencies
 COPY pyproject.toml uv.lock ./

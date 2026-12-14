@@ -11,8 +11,9 @@ for work awaiting deployment or a release.
 [Release Please](.github/workflows/release-please.yml) runs [shared CI](.github/workflows/ci.yml)
 on main, manages the release PR and dispatches [Docker publishing](.github/workflows/publish.yml)
 on the release tag. The publisher tests AMD64 natively and ARM64
-under QEMU before pushing. See the [successful dry run][dry]
-and [release and recovery guide](docs/publishing.md).
+under QEMU before pushing. The [v1.1.2 verification](#v112-verification)
+covers signed index provenance and both platform SBOMs. See the
+[release and recovery guide](docs/publishing.md).
 
 ### Release PR checks
 
@@ -117,11 +118,13 @@ and signing were skipped.
   have no per-minute charge. Keep QEMU for publication until a full comparison
   includes transferring the exact tested image between runners. Three trials
   are insufficient to establish long-term reliability.
-- [ ] **13. Summarize releases.** Include digests, pull commands, platform
+- [x] **13. Summarize releases.** Include digests, pull commands, platform
   results and release links in the GitHub Actions job summary.
   Added dry-run results and publication details using the verified registry
   digest, including recovery when a rebuild differs from the original.
-  Verify the release link and pull commands on the next live publication.
+  The [live summary step][publish112] passed. Reproduced the summary writer
+  locally with the verified v1.1.2 digests to check the release URL and all
+  four pull commands. GitHub’s rendered summary was unavailable anonymously.
 - [ ] **14. Schedule rescans.** Periodically scan published images for newly
   disclosed vulnerabilities and report actionable findings without duplicates.
   Added [Tuesday scans](.github/workflows/rescan.yml) for all minor lines.
@@ -130,13 +133,16 @@ and signing were skipped.
 
 ### Release hardening
 
-- [ ] Confirm [signed index provenance](docs/publishing.md#verify-signed-release-identity)
-  on the next approved release. The existing v1.1.1 image predates signing.
+- [x] Confirm [signed index provenance](docs/publishing.md#verify-signed-release-identity)
+  for [v1.1.2][release112]. Verified the signature and workflow identity
+  independently. The v1.1.1 image predates signing.
 - [ ] Decide whether to backport fixes for 1.0 or retire that line. Prefer
-  v1.1.1 over 1.0 for current deployments.
+  v1.1.2 over 1.0 for current deployments.
 
 ### Verification
 
+[release112]: https://github.com/ryandavila/KasaBuena/releases/tag/v1.1.2
+[publish112]: https://github.com/ryandavila/KasaBuena/actions/runs/49209982574/job/151387633289
 [blocked]: https://github.com/ryandavila/KasaBuena/actions/runs/49200426457
 [publish]: https://github.com/ryandavila/KasaBuena/actions/runs/49204417444
 [dry]: https://github.com/ryandavila/KasaBuena/actions/runs/49200765154
@@ -147,6 +153,36 @@ publisher dry run, push the working branch and run
 architecture checks pass and GHCR login and push are skipped. Exercise tag
 selection and registry failure cases with fixtures. Repeat the registry and attestation
 checks below after each approved release.
+
+#### v1.1.2 verification
+
+[PR #8](https://github.com/ryandavila/KasaBuena/pull/8) merged as
+[`3a69305`](https://github.com/ryandavila/KasaBuena/commit/3a69305532bdf77138cdca5c5dce81752d88a05f).
+[Release Please](https://github.com/ryandavila/KasaBuena/actions/runs/49209786315)
+created [v1.1.2][release112] at that commit. The [publisher][publish112] passed
+both smoke tests and Trivy scans. Independent GHCR reads confirmed `1.1.2`,
+`1.1` and `latest` matched the tested index. The `1.1.1` digest stayed unchanged.
+
+```text
+ghcr.io/ryandavila/kasabuena@sha256:02739477288a4035f721dd3b8396c752abaa48f93dbc473ad1c9d5901a23a717
+```
+
+The [signing job](https://github.com/ryandavila/KasaBuena/actions/runs/49209982574/job/151389517414)
+signed the index. Independent `gh attestation verify` checks confirmed the
+[SLSA v1 attestation](https://github.com/ryandavila/KasaBuena/attestations/80772320)
+for that digest came from a GitHub-hosted runner executing
+`ryandavila/KasaBuena/.github/workflows/publish.yml@refs/tags/v1.1.2`
+at the release commit.
+
+| Linux platform | Manifest digest | BuildKit provenance | SBOM |
+| --- | --- | --- | --- |
+| amd64 | `sha256:5c1fed24bb991f8c895b932b7a6051a587ac9f5198cbef70a84bd8b12614db52` | SLSA v1 | SPDX 2.3 (130 entries) |
+| arm64 | `sha256:7310fe189588f0d5ea5849c8de539b20bea1d73cfcfb4c48822ab88f4fc0d7ef` | SLSA v1 | SPDX 2.3 (130 entries) |
+
+The signed index binds both platform images and their attestation manifests.
+Recomputed the descriptor hashes and verified each statement named its
+platform digest. Both provenance records matched the release revision and
+both inventories listed KasaBuena 1.1.2.
 
 #### v1.1.1 verification
 

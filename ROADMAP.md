@@ -17,15 +17,18 @@ and [release and recovery guide](docs/publishing.md).
 ### Start here — release PR checks
 
 - [ ] Resolve the duplicate CI run before requiring checks on main.
-  On [release PR #2](https://github.com/ryandavila/KasaBuena/pull/2), the
-  [explicit dispatch](https://github.com/ryandavila/KasaBuena/actions/runs/49196305879)
-  passed while the [automatic PR run](https://github.com/ryandavila/KasaBuena/actions/runs/49196306112)
-  awaited approval and later failed without running jobs. Verify that opening
-  and updating a release PR produces one usable set of checks on the latest
-  commit without manual intervention. Preserve CI for human and Renovate PRs.
-  [PR #3](https://github.com/ryandavila/KasaBuena/pull/3) reproduced the duplicate.
-  Removed the extra dispatch. Set
-  `RELEASE_PR_TOKEN` before merging, then verify both PR events.
+  [PR #4](https://github.com/ryandavila/KasaBuena/pull/4) removed the extra
+  dispatch and uses `RELEASE_PR_TOKEN` for release PR writes. Tagging still
+  uses `GITHUB_TOKEN`.
+
+  - [x] Verify an update. Before the fix, [PR #3](https://github.com/ryandavila/KasaBuena/pull/3)
+    had a [dispatched run](https://github.com/ryandavila/KasaBuena/actions/runs/49199605857)
+    and an [approval request](https://github.com/ryandavila/KasaBuena/actions/runs/49199608187).
+    After the merge, [Release Please](https://github.com/ryandavila/KasaBuena/actions/runs/49203570253)
+    updated PR #3 to `b5b2cfa`. Exactly [one automatic CI run](https://github.com/ryandavila/KasaBuena/actions/runs/49203801990)
+    started immediately on `pull_request` without manual approval or dispatch.
+    All three checks passed on the first attempt.
+  - [ ] Confirm the same behavior when Release Please opens its next new PR.
 
 ### High priority
 
@@ -33,9 +36,10 @@ and [release and recovery guide](docs/publishing.md).
   PRs, then require passing checks before merge. Confirm the owner's preference
   for direct pushes before changing bypass permissions. Test that failing
   checks block automerge.
-  [PR #4](https://github.com/ryandavila/KasaBuena/pull/4) confirmed the ordinary
-  PR check names `check`, `container-smoke` and `e2e`. Verify release and
-  Renovate PRs before enabling protection. See the
+  [Ordinary PR #4](https://github.com/ryandavila/KasaBuena/actions/runs/49201843262)
+  and [release PR #3](https://github.com/ryandavila/KasaBuena/actions/runs/49203801990)
+  both report `check`, `container-smoke` and `e2e`. Verify Renovate PRs and
+  the next release PR opening before enabling protection. See the
   [activation checklist](docs/publishing.md#enabling-main-protection).
 - [x] **2. Scan dependencies and images.** Run Trivy against project dependencies
   and both built platforms before publishing. Document severity thresholds,

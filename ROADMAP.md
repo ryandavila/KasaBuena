@@ -52,6 +52,7 @@ and [release and recovery guide](docs/publishing.md).
 
 - [ ] **6. Lint workflows and scripts.** Add actionlint and ShellCheck to CI
   with a matching local command in the [justfile](justfile).
+  Local `just ci-lint` passed with actionlint 1.7.12 and ShellCheck.
 - [ ] **7. Limit redundant runs.** Cancel superseded PR checks and set job
   timeouts. Preserve in-flight release and publication jobs.
 - [ ] **8. Save failure evidence.** Upload Playwright traces from

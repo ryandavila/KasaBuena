@@ -106,6 +106,9 @@ and [release and recovery guide](docs/publishing.md).
   digest, including recovery when a rebuild differs from the original.
 - [ ] **14. Schedule rescans.** Periodically scan published images for newly
   disclosed vulnerabilities and report actionable findings without duplicates.
+  Added [Tuesday scans](.github/workflows/rescan.yml) for all minor lines.
+  The local GHCR scan found 34 fixable high/critical package-version findings
+  on 1.0 and none on 1.1.1. Confirm the first scheduled run after merge.
 
 ### Verification
 

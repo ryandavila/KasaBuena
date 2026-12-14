@@ -147,3 +147,15 @@ gh attestation verify "oci://ghcr.io/ryandavila/kasabuena@${DIGEST:?set index di
 If signing fails, rerun the failed signing job on the original build. A full
 rerun with a different digest will only verify existing provenance for the
 immutable release. Never move an exact tag to repair a missing signature.
+
+## Scheduled image checks
+
+The read-only [rescan workflow](../.github/workflows/rescan.yml) runs Tuesdays
+at 12:17 UTC and on manual dispatch. It resolves `latest` and each numeric
+`X.Y` alias, scans both platforms by digest, and combines identical findings
+across releases and architectures in a single job summary. A scanner error
+or fixable HIGH/CRITICAL finding fails that run. It opens no issues. Check the
+affected lines and fixed versions before preparing a patch or advising an
+upgrade. Older lines stay visible even after a newer minor release ships.
+
+With crane and Trivy on PATH, reproduce it with `python3 -m scripts.rescan`.

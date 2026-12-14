@@ -1,0 +1,30 @@
+name: Rescan published images
+
+on:
+  schedule:
+    - cron: '17 12 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: published-image-rescan
+  cancel-in-progress: false
+
+jobs:
+  rescan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: v0.77.0
+      - name: Scan current release lines and report actionable findings
+        run: |
+          go install github.com/google/go-containerregistry/cmd/crane@v0.22.1
+          PATH="$(go env GOPATH)/bin:$PATH"
+          python3 -m scripts.rescan

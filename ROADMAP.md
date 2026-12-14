@@ -1,0 +1,79 @@
+# KasaBuena roadmap
+
+## CI/CD
+
+Start with the release PR check below, then work through items 1–10 in
+logical Conventional Commits. Keep 11–14 as separate follow-ups. Check off
+each item when verified and link the relevant PR or Actions run.
+
+### Current baseline
+
+[Release Please](.github/workflows/release-please.yml) runs [shared CI](.github/workflows/ci.yml)
+on main, manages the release PR and dispatches [Docker publishing](.github/workflows/publish.yml)
+on the release tag. The publisher already tests AMD64 natively and ARM64
+under QEMU before pushing. See the [successful dry run](https://github.com/ryandavila/KasaBuena/actions/runs/49197527008)
+and [release and recovery guide](docs/publishing.md).
+
+### Start here — release PR checks
+
+- [ ] Resolve the duplicate CI run before requiring checks on main.
+  On [release PR #2](https://github.com/ryandavila/KasaBuena/pull/2), the
+  [explicit dispatch](https://github.com/ryandavila/KasaBuena/actions/runs/49196305879)
+  passed while the [automatic PR run](https://github.com/ryandavila/KasaBuena/actions/runs/49196306112)
+  awaited approval and later failed without running jobs. Verify that opening
+  and updating a release PR produces one usable set of checks on the latest
+  commit without manual intervention. Preserve CI for human and Renovate PRs.
+
+### High priority
+
+- [ ] **1. Protect main.** Verify check names on ordinary, Renovate and release
+  PRs, then require passing checks before merge. Confirm the owner's preference
+  for direct pushes before changing bypass permissions. Test that failing
+  checks block automerge.
+- [ ] **2. Scan dependencies and images.** Run Trivy against project dependencies
+  and both built platforms before publishing. Document severity thresholds,
+  handling of unfixed findings and expiry dates for exceptions.
+- [ ] **3. Verify GHCR after publishing.** Check the version tag and applicable
+  aliases against the expected digest. Verify both platforms, version and
+  source revision. Fail visibly on missing or mismatched images.
+- [ ] **4. Prevent tag downgrades.** Ensure older releases and overlapping runs
+  cannot move `latest` or `X.Y` backwards. Test numeric version ordering,
+  backports and reruns. Keep exact version tags immutable.
+- [ ] **5. Pin GitHub Actions.** Use full commit SHAs with readable version
+  comments. Confirm [Renovate](renovate.json) can propose updates.
+
+### Medium priority
+
+- [ ] **6. Lint workflows and scripts.** Add actionlint and ShellCheck to CI
+  with a matching local command in the [justfile](justfile).
+- [ ] **7. Limit redundant runs.** Cancel superseded PR checks and set job
+  timeouts. Preserve in-flight release and publication jobs.
+- [ ] **8. Save failure evidence.** Upload Playwright traces from
+  `web/build/.playwright`, screenshots and test reports on failure. Verify
+  that hidden directories are included and set a short retention period.
+- [ ] **9. Publish provenance and SBOMs.** Attach build attestations and a
+  software bill of materials to the published image. Document how to verify
+  them against the digest for each platform.
+- [ ] **10. Share CI setup.** Extract repeated just, uv, Bun, Node and locked
+  dependency installation into a composite action. Keep Playwright browser
+  setup specific to the end-to-end job.
+
+### Follow-ups
+
+- [ ] **11. Track coverage.** Report pytest and Vitest coverage on PRs and
+  establish baselines before enforcing regression limits.
+- [ ] **12. Evaluate native ARM64 runners.** Compare runtime, cost and reliability
+  with QEMU while preserving the requirement to publish the tested images.
+- [ ] **13. Summarize releases.** Include digests, pull commands, platform
+  results and release links in the GitHub Actions job summary.
+- [ ] **14. Schedule rescans.** Periodically scan published images for newly
+  disclosed vulnerabilities and report actionable findings without duplicates.
+
+### Verification
+
+Run `just ci`, `just e2e` and `just docker-smoke` for relevant changes. For a
+publisher dry run, push the working branch and run
+`gh workflow run publish.yml --ref <branch> -f publish=false`. Verify both
+architecture checks pass and GHCR login and push are skipped. Exercise tag
+selection and registry failure cases with fixtures. Confirm live publication
+checks on the next approved release.

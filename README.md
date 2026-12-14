@@ -300,6 +300,8 @@ a cooldown rather than fighting it.
 
 ## Development
 
+See the [project roadmap](ROADMAP.md) for planned CI/CD improvements.
+
 Prerequisites: Python 3.15.3+, [uv](https://docs.astral.sh/uv/),
 [bun](https://bun.sh/), [just](https://just.systems) (run `just` to list all
 recipes), and optionally Docker.

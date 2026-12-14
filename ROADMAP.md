@@ -47,12 +47,12 @@ and [release and recovery guide](docs/publishing.md).
   The [first dry run][blocked] blocked both images on pip’s vendored setuptools.
   Removed unused pip. The [corrected dry run][dry] passed both smoke tests
   and all scans. GHCR login and push were skipped.
-- [ ] **3. Verify GHCR after publishing.** Check the version tag and applicable
+- [x] **3. Verify GHCR after publishing.** Check the version tag and applicable
   aliases against the expected digest. Verify both platforms, version and
   source revision. Fail visibly on missing or mismatched images.
-  Verified [v1.1.0][release] and both aliases read-only.
-  Fixtures cover failed lookups and incorrect digests,
-  platforms and labels. Confirm post-push checks on the next approved release.
+  The [publisher][publish] verified all three tags after pushing. Independent
+  GHCR reads confirmed the build digest, source, revision and version on
+  both platforms. See [v1.1.1 verification](#v111-verification).
 - [x] **4. Prevent tag downgrades.** Ensure older releases and overlapping runs
   cannot move `latest` or `X.Y` backwards. Test numeric version ordering,
   backports and reruns. Keep exact version tags immutable.
@@ -78,13 +78,11 @@ and [release and recovery guide](docs/publishing.md).
   that hidden directories are included and set a short retention period.
   A forced failure produced trace.zip, PNG and JUnit XML. The [workflow][dry] paths
   matched all three with the upload action’s glob library. Retention is five days.
-- [ ] **9. Publish provenance and SBOMs.** Attach build attestations and a
+- [x] **9. Publish provenance and SBOMs.** Attach build attestations and a
   software bill of materials to the published image. Document how to verify
   them against the digest for each platform.
-  Tested the
-  [verification commands](docs/publishing.md#verify-platform-attestations) against a local
-  two-platform BuildKit index. Confirm both predicates on GHCR after the next
-  approved release.
+  Verified the [published statements][publish] against both platform
+  digests using the [verification guide](docs/publishing.md#verify-platform-attestations).
 - [x] **10. Share CI setup.** Extract repeated just, uv, Bun, Node and locked
   dependency installation into a composite action. Keep Playwright browser
   setup specific to the end-to-end job.
@@ -105,12 +103,34 @@ and [release and recovery guide](docs/publishing.md).
 ### Verification
 
 [blocked]: https://github.com/ryandavila/KasaBuena/actions/runs/49200426457
-[release]: https://github.com/ryandavila/KasaBuena/actions/runs/49196718027
+[publish]: https://github.com/ryandavila/KasaBuena/actions/runs/49204417444
 [dry]: https://github.com/ryandavila/KasaBuena/actions/runs/49200765154
 
 Run `just ci`, `just e2e` and `just docker-smoke` for relevant changes. For a
 publisher dry run, push the working branch and run
 `gh workflow run publish.yml --ref <branch> -f publish=false`. Verify both
 architecture checks pass and GHCR login and push are skipped. Exercise tag
-selection and registry failure cases with fixtures. Confirm live publication
-checks on the next approved release.
+selection and registry failure cases with fixtures. Repeat the registry and attestation
+checks below after each approved release.
+
+#### v1.1.1 verification
+
+[PR #3](https://github.com/ryandavila/KasaBuena/pull/3) merged as `632bc3b`.
+[Release Please](https://github.com/ryandavila/KasaBuena/actions/runs/49204251768)
+created [v1.1.1](https://github.com/ryandavila/KasaBuena/releases/tag/v1.1.1).
+The [Docker workflow][publish] passed both smoke tests and all Trivy scans.
+GHCR tags `1.1.1`, `1.1` and `latest` resolved to the same tested index at publication.
+
+```text
+ghcr.io/ryandavila/kasabuena@sha256:96b3cc45e7f6325dc710808f7442a0057a084d1c0e88151a37cdea4eb91e55dc
+```
+
+| Linux platform | Manifest digest | Provenance | SBOM |
+| --- | --- | --- | --- |
+| amd64 | `sha256:cbc2b1c49e37f3651bfc58f346485e2a33495a28924a92e83e2bc4bdc7963e7b` | SLSA v1 | SPDX-2.3 (696 entries) |
+| arm64 | `sha256:3639ef267b10a0bbf4aadbe11d3d463809e579b2693666acfe89dabb482fb3cd` | SLSA v1 | SPDX-2.3 (696 entries) |
+
+Both statements named the corresponding platform manifest as a subject.
+Each provenance recorded the tagged revision and both inventories included
+KasaBuena 1.1.1. These checks verify digest bindings and statement contents.
+They do not authenticate a signing identity.

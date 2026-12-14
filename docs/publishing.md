@@ -82,3 +82,30 @@ and each locally exported image. Scanner errors block publication. Unfixed
 findings are deferred until a fix exists. Any exception in `.trivyignore`
 must have a review comment with owner and reason, and an `exp:YYYY-MM-DD`
 expiry on the CVE line within 30 days. Renew only after review.
+
+## Verify platform attestations
+
+BuildKit includes SLSA provenance and SPDX SBOM statements in the tested
+OCI index. Use the expected index digest from the release build. With
+`crane`, `jq` and Bash, check that each statement names its platform
+manifest as a subject. This verifies the digest binding. These BuildKit
+statements do not independently authenticate the publisher.
+
+```bash
+set -euo pipefail
+image=ghcr.io/ryandavila/kasabuena
+index=$(crane manifest "$image@${DIGEST:?set the expected sha256 index digest}")
+for arch in amd64 arm64; do
+  platform=$(jq -er --arg a "$arch" '.manifests[] |
+    select(.platform.os=="linux" and .platform.architecture==$a).digest' <<<"$index")
+  att=$(jq -er --arg d "$platform" '.manifests[] |
+    select(.annotations["vnd.docker.reference.digest"]==$d).digest' <<<"$index")
+  layers=$(crane manifest "$image@$att")
+  for predicate in https://slsa.dev/provenance/ https://spdx.dev/Document; do
+    blob=$(jq -er --arg p "$predicate" '.layers[] |
+      select((.annotations["in-toto.io/predicate-type"] // "") | startswith($p)).digest' <<<"$layers")
+    crane blob "$image@$blob" | jq -e --arg p "$predicate" --arg d "${platform#sha256:}" \
+      '(.predicateType | startswith($p)) and any(.subject[]; .digest.sha256==$d)'
+  done
+done
+```

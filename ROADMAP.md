@@ -63,6 +63,7 @@ and [release and recovery guide](docs/publishing.md).
 - [ ] **9. Publish provenance and SBOMs.** Attach build attestations and a
   software bill of materials to the published image. Document how to verify
   them against the digest for each platform.
+  Enabled BuildKit provenance and SPDX SBOMs. [Verification](docs/publishing.md#verify-platform-attestations) awaits the next approved publication.
 - [ ] **10. Share CI setup.** Extract repeated just, uv, Bun, Node and locked
   dependency installation into a composite action. Keep Playwright browser
   setup specific to the end-to-end job.

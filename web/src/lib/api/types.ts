@@ -366,6 +366,7 @@ export interface BackupDocument {
 	schedules: Schedule[];
 	alert_thresholds: Record<string, number>;
 	known_devices: KnownDevice[];
+	vacation?: VacationConfig | null;
 }
 
 // ── Vacation mode (presence simulation) ─────────────────────────────────────

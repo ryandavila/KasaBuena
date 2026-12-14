@@ -25,12 +25,14 @@ from api.kasa_service import DeviceRegistry
 from api.routers import backup as backup_routes
 from api.scene_store import SceneStore
 from api.schedule_store import ScheduleStore
-from api.schemas import CURRENT_BACKUP_VERSION
+from api.schemas import CURRENT_BACKUP_VERSION, VacationConfig
+from api.vacation_store import VacationStore
 
 
 @pytest.fixture
 def stores(tmp_path):
     return {
+        "vacation": VacationStore(tmp_path / "vacation.json"),
         "groups": GroupStore(tmp_path / "groups.json"),
         "scenes": SceneStore(tmp_path / "scenes.json"),
         "schedules": ScheduleStore(tmp_path / "schedules.json"),
@@ -49,6 +51,7 @@ def registry(tmp_path):
 
 @pytest.fixture
 def client(monkeypatch, stores, registry):
+    monkeypatch.setattr(backup_routes, "vacation_store", stores["vacation"])
     monkeypatch.setattr(backup_routes, "groups", stores["groups"])
     monkeypatch.setattr(backup_routes, "scenes", stores["scenes"])
     monkeypatch.setattr(backup_routes, "schedules", stores["schedules"])
@@ -63,6 +66,7 @@ def client(monkeypatch, stores, registry):
 
 def _seed(stores, registry):
     """Populate every store with one row so a backup has something to carry."""
+    stores["vacation"].save(VacationConfig(enabled=True, device_ids=["10.0.0.1"]))
     g = stores["groups"].create_group("Living Room")
     stores["groups"].update_group(g["id"], device_ids=["10.0.0.1"])
     stores["groups"].set_favorites(["10.0.0.1"])
@@ -144,6 +148,7 @@ def _minimal_doc(**overrides):
         "schedules": [],
         "alert_thresholds": {},
         "known_devices": [],
+        "vacation": VacationConfig().model_dump(),
     }
     return {**base, **overrides}
 
@@ -157,6 +162,7 @@ def test_restore_round_trips_every_store(client, stores, registry):
     stores["scenes"].replace_all([])
     stores["schedules"].replace_all([])
     stores["alert_thresholds"].set_all({})
+    stores["vacation"].save(VacationConfig())
     registry.restore_known_devices([], {})
     assert client.get("/api/backup").json()["groups"] == []
 
@@ -164,6 +170,8 @@ def test_restore_round_trips_every_store(client, stores, registry):
     assert r.status_code == 200
 
     restored = client.get("/api/backup").json()
+    assert restored["vacation"]["enabled"] is True
+    assert restored["vacation"]["device_ids"] == ["10.0.0.1"]
     assert restored["groups"][0]["name"] == "Living Room"
     assert restored["favorites"] == ["10.0.0.1"]
     assert restored["scenes"][0]["name"] == "Movie night"
@@ -254,3 +262,56 @@ def test_energy_db_snapshot_is_independent_of_live_file(client, stores, tmp_path
     conn = sqlite3.connect(out)
     rows = conn.execute("SELECT device_id FROM samples").fetchall()
     assert rows == [("d1",)]
+
+
+def test_legacy_restore_keeps_vacation(client, stores):
+    config = VacationConfig(enabled=True, device_ids=["lamp"])
+    stores["vacation"].save(config)
+    legacy = _minimal_doc(backup_version=1)
+    del legacy["vacation"]
+    assert client.post("/api/backup/restore", json=legacy).status_code == 200
+    assert stores["vacation"].load() == config
+
+
+@pytest.mark.parametrize("section", ["vacation", "groups", "schedules"])
+def test_incomplete_backup_rejected(client, section):
+    doc = _minimal_doc()
+    del doc[section]
+    assert client.post("/api/backup/restore", json=doc).status_code == 422
+
+
+def test_failed_restore_rolls_back_files_and_cache(
+    client, stores, registry, monkeypatch
+):
+    from api import restore
+
+    _seed(stores, registry)
+    paths = backup_routes._paths()
+    originals = {key: path.read_bytes() for key, path in paths.items()}
+    write = restore.atomic_write_text
+
+    def fail_last(path, text):
+        if path == paths["vacation"]:
+            raise OSError("storage error")
+        write(path, text)
+
+    monkeypatch.setattr(restore, "atomic_write_text", fail_last)
+    assert client.post("/api/backup/restore", json=_minimal_doc()).status_code == 500
+    assert not backup_routes._journal().exists()
+    assert {key: path.read_bytes() for key, path in paths.items()} == originals
+    assert registry.known_devices_export()[0] == ["10.0.0.1"]
+    assert isinstance(backup_routes.broadcaster.publish_now, AsyncMock)
+    backup_routes.broadcaster.publish_now.assert_not_awaited()
+
+
+def test_interrupted_restore_recovers_on_startup(client, registry):
+    import json
+
+    journal = backup_routes._journal()
+    journal.write_text(json.dumps({"hosts": '["lamp"]', "groups": None}))
+    registry.restore_known_devices(["other"], {})
+    backup_routes._paths()["groups"].write_text("{}")
+    backup_routes.recover_restore()
+    assert registry.known_devices_export()[0] == ["lamp"]
+    assert not backup_routes._paths()["groups"].exists()
+    assert not journal.exists()

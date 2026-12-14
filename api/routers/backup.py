@@ -4,7 +4,7 @@ separate streamed copy of the SQLite energy-history database.
 Design choices, in one place since they span every store:
 
 * **One JSON document, not a zip.** Every JSON-persisted store (rooms/favorites,
-  scenes, schedules, alert thresholds, known devices) is small text, so folding
+  scenes, schedules, alert thresholds, vacation mode, known devices) is small text, so folding
   them into one versioned object keeps "back up everything" a single GET with no
   archive format to version separately from the data itself.
 * **Energy history is out-of-band.** The SQLite DB can be large and is
@@ -16,9 +16,8 @@ Design choices, in one place since they span every store:
   clear 4xx and zero partial writes, never a half-restored server.
 * **Known devices span two files.** ``HostStore`` (the host set) and
   ``DeviceSnapshotStore`` (last-known identity per host) are exposed as one
-  ``known_devices`` list via ``DeviceRegistry.known_devices_export`` /
-  ``restore_known_devices``, which also deliberately leaves live device
-  connections untouched — see that method's docstring.
+  ``known_devices`` list. Restore refreshes cached identities after the journal
+  commits and leaves live device connections untouched.
 """
 
 import datetime
@@ -34,6 +33,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 from pydantic import ValidationError
 
+from .. import restore
 from ..alerts import alert_thresholds
 from ..energy_history import history
 from ..events import broadcaster
@@ -51,6 +51,7 @@ from ..schemas import (
     Scene,
     Schedule,
 )
+from ..vacation_store import vacation_store
 from ._helpers import _validated_rows
 
 logger = get_logger(__name__)
@@ -88,6 +89,7 @@ def _build_document() -> BackupDocument:
         schedules=_validated_rows(schedules.list_rules(), Schedule, "schedule"),
         alert_thresholds=alert_thresholds.get_all(),
         known_devices=known_devices,
+        vacation=vacation_store.load(),
     )
 
 
@@ -120,32 +122,59 @@ def _reject_bad_snapshot(known: KnownDevice) -> None:
         ) from None
 
 
+def _paths() -> dict[str, Path]:
+    return {
+        "groups": groups.path,
+        "scenes": scenes.path,
+        "schedules": schedules.path,
+        "alerts": alert_thresholds.path,
+        "vacation": vacation_store.path,
+        **registry.known_device_paths(),
+    }
+
+
+def _journal() -> Path:
+    return groups.path.with_name(f".{groups.path.name}.restore")
+
+
+def recover_restore() -> None:
+    if restore.recover(_journal(), _paths()):
+        registry.reload_known_devices()
+        logger.warning("Rolled back interrupted backup restore")
+
+
 @router.post("/restore", response_model=BackupDocument)
 async def restore_backup(doc: BackupDocument) -> BackupDocument:
-    """Replace every JSON store's contents from a backup document.
-
-    ``doc`` is already fully validated by FastAPI/pydantic against
-    :class:`BackupDocument` before this body runs — including
-    ``backup_version`` — so an invalid or foreign-shaped payload never reaches
-    here. The one field pydantic can't fully validate up front (a known-device
-    snapshot, deliberately typed as a raw dict) is checked explicitly, still
-    before any store is touched, so a bad snapshot can't leave a
-    partially-restored server. Each store's own replace is a single atomic
-    write, so at worst one store's write can fail independently — there is no
-    multi-store transaction, matching every store's existing best-effort
-    persistence model.
-    """
+    """Validate every section before replacing any store or cached identity."""
     for known in doc.known_devices:
         _reject_bad_snapshot(known)
 
-    groups.replace_all([g.model_dump() for g in doc.groups], doc.favorites)
-    scenes.replace_all([s.model_dump() for s in doc.scenes])
-    schedules.replace_all([s.model_dump() for s in doc.schedules])
-    alert_thresholds.set_all(doc.alert_thresholds)
-    registry.restore_known_devices(
-        [k.host for k in doc.known_devices],
-        {k.host: k.snapshot for k in doc.known_devices if k.snapshot is not None},
-    )
+    documents: dict[str, object] = {
+        "groups": {
+            "groups": [g.model_dump() for g in doc.groups],
+            "favorites": list(dict.fromkeys(doc.favorites)),
+        },
+        "scenes": {"scenes": [s.model_dump() for s in doc.scenes]},
+        "schedules": {"schedules": [s.model_dump() for s in doc.schedules]},
+        "alerts": {"thresholds": alert_thresholds._sanitize(doc.alert_thresholds)},
+        "hosts": sorted({k.host for k in doc.known_devices}),
+        "snapshots": {
+            k.host: k.snapshot for k in doc.known_devices if k.snapshot is not None
+        },
+    }
+    if doc.vacation is not None:
+        documents["vacation"] = doc.vacation.model_dump()
+    try:
+        restore.commit(_journal(), _paths(), documents)
+    except (OSError, ValueError) as exc:
+        logger.exception("Backup restore failed")
+        detail = (
+            "Restore incomplete. Check storage and restart to recover."
+            if _journal().exists()
+            else "Restore failed. No changes were saved."
+        )
+        raise HTTPException(status_code=500, detail=detail) from exc
+    registry.reload_known_devices()
 
     # Nudge every connected client to refresh now rather than on their next poll,
     # matching every other mutating route.

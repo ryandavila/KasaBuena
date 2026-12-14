@@ -690,11 +690,8 @@ class AlertThresholds(BaseModel):
 
 # ── Backup & restore ────────────────────────────────────────────────────────
 
-# Bumped whenever the backup document's shape changes incompatibly. Restore
-# rejects any other value (including a newer one this build doesn't understand
-# yet) rather than guessing at a migration, so a bad restore fails loudly at the
-# door instead of silently writing a half-understood document.
-CURRENT_BACKUP_VERSION = 1
+# Version 2 adds vacation settings. Version 1 restores leave them untouched.
+CURRENT_BACKUP_VERSION = 2
 
 
 class KnownDevice(BaseModel):
@@ -711,47 +708,6 @@ class KnownDevice(BaseModel):
 
     host: str
     snapshot: dict | None = None
-
-
-class BackupDocument(BaseModel):
-    """The full contents of every JSON-persisted store, as one downloadable file.
-
-    Deliberately excludes the energy-history SQLite database (see
-    ``GET /api/backup/energy.db``) — it's large, append-only, and streamed
-    separately with a consistent snapshot rather than loaded into a JSON blob.
-    Also excludes the alert ring buffer (in-memory only, never persisted, so
-    there is nothing durable to back up).
-
-    Restore validates a whole document through this model FIRST — before
-    touching any store — so a malformed or unknown-version backup is rejected
-    with no partial writes; see ``POST /api/backup/restore``.
-    """
-
-    backup_version: int
-    created_at: datetime.datetime = Field(
-        description="UTC timestamp the backup was generated, for the user's reference."
-    )
-    app_version: str = Field(description="kasabuena version that produced this backup.")
-
-    groups: list[Group] = Field(default_factory=list)
-    favorites: list[str] = Field(default_factory=list)
-    scenes: list[Scene] = Field(default_factory=list)
-    schedules: list[Schedule] = Field(default_factory=list)
-    alert_thresholds: dict[str, float] = Field(default_factory=dict)
-    known_devices: list[KnownDevice] = Field(default_factory=list)
-
-    @field_validator("backup_version")
-    @classmethod
-    def _known_version(cls, v: int) -> int:
-        # A version this build doesn't recognise (older OR newer) is rejected
-        # outright rather than guessed at: silently reinterpreting a foreign
-        # shape risks writing subtly-wrong data to every store at once.
-        if v != CURRENT_BACKUP_VERSION:
-            raise ValueError(
-                f"unsupported backup_version {v!r}; this server understands "
-                f"version {CURRENT_BACKUP_VERSION}"
-            )
-        return v
 
 
 # ── Vacation mode (presence simulation) ─────────────────────────────────────
@@ -836,3 +792,45 @@ class VacationStatus(VacationConfig):
         default_factory=list,
         description="device_ids unioned with the current members of room_ids.",
     )
+
+
+class BackupDocument(BaseModel):
+    """The full contents of every JSON-persisted store, as one downloadable file.
+
+    Deliberately excludes the energy-history SQLite database (see
+    ``GET /api/backup/energy.db``) — it's large, append-only, and streamed
+    separately with a consistent snapshot rather than loaded into a JSON blob.
+    Also excludes the alert ring buffer (in-memory only, never persisted, so
+    there is nothing durable to back up).
+
+    Restore validates a whole document through this model FIRST — before
+    touching any store — so a malformed or unknown-version backup is rejected
+    with no partial writes; see ``POST /api/backup/restore``.
+    """
+
+    backup_version: int
+    created_at: datetime.datetime = Field(
+        description="UTC timestamp the backup was generated, for the user's reference."
+    )
+    app_version: str = Field(description="kasabuena version that produced this backup.")
+
+    groups: list[Group]
+    favorites: list[str]
+    scenes: list[Scene]
+    schedules: list[Schedule]
+    alert_thresholds: dict[str, float]
+    known_devices: list[KnownDevice]
+
+    vacation: VacationConfig | None = None
+
+    @model_validator(mode="after")
+    def _check_version(self) -> BackupDocument:
+        if self.backup_version not in (1, CURRENT_BACKUP_VERSION):
+            raise ValueError(f"unsupported backup_version {self.backup_version}")
+        if self.backup_version == 1:
+            _require(
+                self.vacation is None, "Version 1 cannot include vacation settings"
+            )
+        else:
+            _require(self.vacation is not None, "Version 2 requires vacation settings")
+        return self

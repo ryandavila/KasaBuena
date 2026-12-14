@@ -39,6 +39,7 @@ from .routers import (
     schedules_router,
     vacation_router,
 )
+from .routers.backup import recover_restore
 from .schedule_store import schedules
 from .scheduler import run_scheduler
 from .vacation import engine as vacation_engine
@@ -59,6 +60,7 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     setup_logging(settings.kasa_log_level, settings.kasa_log_format)
     logger.info("Starting KasaBuena API")
+    recover_restore()
     if get_settings().kasa_fake_devices:
         # Test-only seam: seed fakes instead of scanning. One flips its state on
         # every read, so the SSE stream surfaces a server-initiated change (the

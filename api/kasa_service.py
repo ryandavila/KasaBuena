@@ -8,6 +8,7 @@ from collections.abc import Mapping, Sequence
 from colorsys import hsv_to_rgb, rgb_to_hsv
 from datetime import UTC, datetime
 from functools import wraps
+from pathlib import Path
 from typing import Any, NamedTuple, Protocol
 
 from kasa import Credentials, Discover, Module
@@ -248,12 +249,7 @@ class DeviceRegistry:
         # seeded from the store so snapshots survive a restart.
         self._snapshot_store = snapshot_store
         self._snapshots: dict[str, Device] = {}
-        if snapshot_store is not None:
-            for host, raw in snapshot_store.load().items():
-                try:
-                    self._snapshots[host] = Device(**raw)
-                except Exception as e:  # noqa: BLE001 - a bad record must not break startup
-                    logger.warning(f"Ignoring unreadable snapshot for {host}: {e}")
+        self.reload_known_devices()
         # Passed to every Discover.discover(). SMART-protocol devices authenticate
         # before discovery; None leaves legacy plugs working.
         self._credentials = credentials
@@ -775,6 +771,23 @@ class DeviceRegistry:
         if device is None:
             raise DeviceNotFoundError(device_id)
         return device
+
+    def known_device_paths(self) -> dict[str, Path]:
+        if self._store is None or self._snapshot_store is None:
+            raise OSError("Device stores are unavailable")
+        return {"hosts": self._store.path, "snapshots": self._snapshot_store.path}
+
+    def reload_known_devices(self) -> None:
+        """Refresh cached identities after committing or recovering a restore."""
+        if self._store is not None:
+            self._store.invalidate()
+        self._snapshots.clear()
+        if self._snapshot_store is not None:
+            for host, raw in self._snapshot_store.load().items():
+                try:
+                    self._snapshots[host] = Device(**raw)
+                except Exception as e:  # noqa: BLE001 - a bad record must not break startup
+                    logger.warning(f"Ignoring unreadable snapshot for {host}: {e}")
 
     def known_devices_export(self) -> tuple[list[str], dict[str, dict]]:
         """Persisted known hosts and identity snapshots, for backup.

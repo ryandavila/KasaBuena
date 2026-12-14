@@ -32,6 +32,9 @@ class HostStore:
             self._cache = self._read()
         return set(self._cache)
 
+    def invalidate(self) -> None:
+        self._cache = None
+
     def _read(self) -> set[str]:
         try:
             data = json.loads(self.path.read_text())

@@ -246,11 +246,20 @@ across restarts) and optionally POST to `KASA_ALERT_WEBHOOK_URL` in an
 
 ### Backup & restore
 
-The **Settings** panel downloads everything the server persists as one versioned
-JSON document, and restores it in two steps: a client-side summary of the file's
-contents, then a confirmed upload the server re-validates whole — invalid
-documents are rejected with no partial writes. The energy-history database is
-separate (`GET /api/backup/energy.db`): a consistent SQLite snapshot for your
+In **Settings**, download a version 2 JSON backup covering rooms, favorites,
+scenes, schedules, alert thresholds, known devices and vacation mode. Review
+the summary before confirming a restore. Version 1 backups leave vacation
+settings unchanged. The page reloads after a successful restore.
+
+The server validates the document before writing and saves a rollback journal
+beside the groups file. A write failure triggers rollback. After an interrupted
+restore, startup recovers the original files before starting any workers.
+Keep the same store paths through recovery and run only one server per data
+directory. If recovery fails, fix the storage issue and restart with the
+journal in place.
+
+The energy-history database is separate (`GET /api/backup/energy.db`). Download
+a consistent SQLite snapshot for your
 own archival, with no restore path.
 
 ### Vacation mode

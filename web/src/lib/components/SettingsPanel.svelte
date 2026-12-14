@@ -28,7 +28,7 @@
 	}
 
 	async function confirmRestore() {
-		await backupStore.confirmRestore();
+		if (await backupStore.confirmRestore()) window.location.reload();
 	}
 
 	// Counts for the "here's what will be replaced" confirmation, tolerant of a
@@ -42,7 +42,11 @@
 			{ label: 'Scenes', count: doc.scenes?.length ?? 0 },
 			{ label: 'Schedules', count: doc.schedules?.length ?? 0 },
 			{ label: 'Alert thresholds', count: Object.keys(doc.alert_thresholds ?? {}).length },
-			{ label: 'Known devices', count: doc.known_devices?.length ?? 0 }
+			{ label: 'Known devices', count: doc.known_devices?.length ?? 0 },
+			{
+				label: 'Vacation mode',
+				count: doc.vacation ? (doc.vacation.enabled ? 'Enabled' : 'Disabled') : 'Unchanged'
+			}
 		];
 	});
 </script>
@@ -99,7 +103,8 @@
 						<h3 class="font-display text-sm font-semibold text-ink">Backup & restore</h3>
 						<p class="mt-1 text-xs leading-relaxed text-muted">
 							Download everything the server persists — rooms, favorites, scenes, schedules, alert
-							thresholds, and known devices — as one JSON file, or restore from one.
+							thresholds, vacation settings, and known devices — as one JSON file, or restore from
+							one.
 						</p>
 
 						{#if backupStore.pending && pendingSummary}

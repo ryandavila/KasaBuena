@@ -91,9 +91,11 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Smoke test Linux AMD64
+        id: amd64
         run: bash scripts/container-smoke.sh kasabuena:smoke linux/amd64
 
       - name: Smoke test Linux ARM64
+        id: arm64
         run: bash scripts/container-smoke.sh kasabuena:smoke linux/arm64
 
       - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
@@ -101,6 +103,7 @@ jobs:
           version: v0.77.0
 
       - name: Scan dependencies and both tested images
+        id: scan
         run: bash scripts/scan-release.sh
 
       - name: Log in to GHCR
@@ -116,9 +119,29 @@ jobs:
         run: go install github.com/google/go-containerregistry/cmd/crane@v0.22.1
 
       - name: Push and verify tested images
+        id: registry
         if: steps.version.outputs.publish == 'true'
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: |
           PATH="$(go env GOPATH)/bin:$PATH"
           python3 scripts/publish_image.py
+
+      - name: Summarize test and publication results
+        if: always()
+        env:
+          BUILT: ${{ steps.build.outputs.digest }}
+          AMD: ${{ steps.amd64.outcome }}
+          ARM: ${{ steps.arm64.outcome }}
+          SCAN: ${{ steps.scan.outcome }}
+          PUSH: ${{ steps.registry.outcome }}
+        run: |
+          {
+            echo '### Container checks'
+            echo
+            echo "- Built index \`$BUILT\`"
+            echo "- Linux AMD64 smoke test — $AMD"
+            echo "- Linux ARM64 smoke test — $ARM"
+            echo "- Trivy — $SCAN"
+            echo "- GHCR publication and verification — $PUSH"
+          } >> "$GITHUB_STEP_SUMMARY"

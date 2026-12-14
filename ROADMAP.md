@@ -102,6 +102,8 @@ and [release and recovery guide](docs/publishing.md).
   with QEMU while preserving the requirement to publish the tested images.
 - [ ] **13. Summarize releases.** Include digests, pull commands, platform
   results and release links in the GitHub Actions job summary.
+  Added dry-run results and publication details using the verified registry
+  digest, including recovery when a rebuild differs from the original.
 - [ ] **14. Schedule rescans.** Periodically scan published images for newly
   disclosed vulnerabilities and report actionable findings without duplicates.
 

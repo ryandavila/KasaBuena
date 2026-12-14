@@ -158,6 +158,11 @@ e2e port="8199": web-build (_browser-test "chromium" port)
 [group('browser')]
 screenshots port="8198": web-build (_browser-test "screenshots" port)
 
+# Build and test the production image without contacting LAN devices
+[group('docker')]
+docker-smoke:
+    bash scripts/container-smoke.sh
+
 # Start the app with Docker Compose
 [group('docker')]
 docker-up:

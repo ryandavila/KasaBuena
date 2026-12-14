@@ -10,6 +10,14 @@ permissions:
   contents: read
 
 jobs:
+  container-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and smoke-test production image
+        run: bash scripts/container-smoke.sh
+
   check:
     runs-on: ubuntu-latest
     steps:

@@ -27,3 +27,12 @@ logs
 data
 .env
 .env.*
+
+# Local tooling and developer settings
+.aws
+.codex
+.claude
+.agents
+.ruff_cache
+web/.env
+web/.env.*

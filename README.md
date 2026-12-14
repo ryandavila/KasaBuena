@@ -323,6 +323,11 @@ while `just api-run` reuses the existing build. Browser workflows stay separate:
 `just e2e` runs integration tests and `just screenshots` regenerates README
 images, each using temporary state and fake devices. Both accept an optional port.
 
+Run `just docker-smoke` to build the production Dockerfile and check readiness,
+API responses and a bundled JavaScript entry point in a temporary container.
+It uses fake devices, no host mounts and no external network at runtime.
+CI runs this check on the runner's native architecture before publishing.
+
 Docker tasks use the `docker-` prefix (`docker-up`, `docker-down`,
 `docker-rebuild`, `docker-logs`, `docker-shell`). The original short names still
 work, as do `install`, `dev-install`, and `ci`. Use `api-install-prod` when you

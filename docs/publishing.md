@@ -1,8 +1,8 @@
 # Publishing KasaBuena containers
 
 The Publish container workflow builds Linux amd64 and arm64 images at
-`ghcr.io/ryandavila/kasabuena`. It runs both CI jobs on the exact revision before
-building. Only pushed stable release tags publish; ordinary main/PR pushes do
+`ghcr.io/ryandavila/kasabuena`. It runs CI on the exact revision, including a native production-image
+smoke test, before building the multi-platform image. Only pushed stable release tags publish; ordinary main/PR pushes do
 not upload images. Manual workflow runs validate both builds without uploading.
 
 ## First publication

@@ -33,7 +33,9 @@ and [release and recovery guide](docs/publishing.md).
   PRs, then require passing checks before merge. Confirm the owner's preference
   for direct pushes before changing bypass permissions. Test that failing
   checks block automerge.
-  Protection deferred until all three PR types have run. See the
+  [PR #4](https://github.com/ryandavila/KasaBuena/pull/4) confirmed the ordinary
+  PR check names `check`, `container-smoke` and `e2e`. Verify release and
+  Renovate PRs before enabling protection. See the
   [activation checklist](docs/publishing.md#enabling-main-protection).
 - [x] **2. Scan dependencies and images.** Run Trivy against project dependencies
   and both built platforms before publishing. Document severity thresholds,
@@ -62,10 +64,11 @@ and [release and recovery guide](docs/publishing.md).
 - [x] **6. Lint workflows and scripts.** Add actionlint and ShellCheck to CI
   with a matching local command in the [justfile](justfile).
   Passed local `just ci-lint` and the [Actions lint step][dry].
-- [ ] **7. Limit redundant runs.** Cancel superseded PR checks and set job
+- [x] **7. Limit redundant runs.** Cancel superseded PR checks and set job
   timeouts. Preserve in-flight release and publication jobs.
-  Only PRs cancel by PR number. Other calls use unique run IDs. The [second run][dry]
-  waited for the first. Verify cancellation on successive PR updates.
+  Updating PR #4 [cancelled all three running jobs](https://github.com/ryandavila/KasaBuena/actions/runs/49201711879)
+  and started [one replacement run](https://github.com/ryandavila/KasaBuena/actions/runs/49201770794).
+  The [second publisher dry run][dry] waited for the first to finish.
 - [x] **8. Save failure evidence.** Upload Playwright traces from
   `web/build/.playwright`, screenshots and test reports on failure. Verify
   that hidden directories are included and set a short retention period.

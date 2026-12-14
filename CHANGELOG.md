@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.3](https://github.com/ryandavila/KasaBuena/compare/v1.1.2...v1.1.3) (2026-12-14)
+
+
+### Documentation
+
+* record the 1.0 retirement and supported image scan results ([45e2f73](https://github.com/ryandavila/KasaBuena/commit/45e2f73a19546d2c64e6793a3fc626fae9f6d7e4))
+* **release:** record signed v1.1.2 index and platform verification ([#10](https://github.com/ryandavila/KasaBuena/issues/10)) ([356e612](https://github.com/ryandavila/KasaBuena/commit/356e6124cac133ce011005f81b91141c178632c7))
+* retire KasaBuena 1.0 and document the non-root upgrade to 1.1.2 ([f26e6d2](https://github.com/ryandavila/KasaBuena/commit/f26e6d2b0a0c44649b215334d2f02a7dbc41f1a3))
+
 ## [1.1.2](https://github.com/ryandavila/KasaBuena/compare/v1.1.1...v1.1.2) (2026-12-14)
 
 

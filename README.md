@@ -278,7 +278,7 @@ a cooldown rather than fighting it.
 
 ## Development
 
-Prerequisites: Python 3.14+, [uv](https://docs.astral.sh/uv/),
+Prerequisites: Python 3.15.3+, [uv](https://docs.astral.sh/uv/),
 [bun](https://bun.sh/), [just](https://just.systems) (run `just` to list all
 recipes), and optionally Docker.
 

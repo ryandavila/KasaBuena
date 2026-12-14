@@ -59,3 +59,10 @@
 ### Documentation
 
 * **discovery:** explain compatibility and credential requirements ([8b98d57](https://github.com/ryandavila/KasaBuena/commit/8b98d57db3e5a8c747b8feab358cb08950415aa7))
+
+## 1.0.x — end of life (2026-12-14)
+
+Support, security patches and scheduled image scans have ended for 1.0.x.
+The existing `v1.0.0` Git tag and GHCR tags `1.0` and `1.0.0` are preserved.
+[Upgrade to 1.1.2](README.md#upgrade-from-10-to-112) and check that the
+non-root container can write existing data and logs.

@@ -151,11 +151,18 @@ immutable release. Never move an exact tag to repair a missing signature.
 ## Scheduled image checks
 
 The read-only [rescan workflow](../.github/workflows/rescan.yml) runs Tuesdays
-at 12:17 UTC and on manual dispatch. It resolves `latest` and each numeric
-`X.Y` alias, scans both platforms by digest, and combines identical findings
+at 12:17 UTC and on manual dispatch. It resolves supported numeric `X.Y`
+aliases starting at 1.1, checks that `latest` matches a supported index,
+scans both platforms by digest, and combines identical findings
 across releases and architectures in a single job summary. A scanner error
 or fixable HIGH/CRITICAL finding fails that run. It opens no issues. Check the
 affected lines and fixed versions before preparing a patch or advising an
-upgrade. Older lines stay visible even after a newer minor release ships.
+upgrade.
+
+The [1.0 line is retired](../README.md#upgrade-from-10-to-112). Keep
+`v1.0.0`, `1.0` and `1.0.0` intact. Do not publish new 1.0 patches or point
+its alias at a newer line. Future releases are included automatically.
+When retiring another line, update `MIN_SUPPORTED_LINE` in
+[scripts/rescan.py](../scripts/rescan.py) and its tests.
 
 With crane and Trivy on PATH, reproduce it with `python3 -m scripts.rescan`.

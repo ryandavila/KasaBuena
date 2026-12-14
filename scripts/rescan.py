@@ -1,4 +1,4 @@
-"""Rescan published release lines once per platform digest, without issue spam."""
+"""Rescan supported release lines once per platform digest, without issue spam."""
 
 import json
 import os
@@ -9,6 +9,9 @@ from pathlib import Path
 
 from scripts.publish_image import IMAGE, crane
 
+# Advance this floor when another minor line reaches end of life.
+MIN_SUPPORTED_LINE = (1, 1)
+
 
 def targets() -> dict[str, set[str]]:
     tags = set(crane("ls", IMAGE).splitlines())
@@ -16,8 +19,15 @@ def targets() -> dict[str, set[str]]:
         raise ValueError("Missing latest tag")
     indexes = defaultdict(set)
     for tag in sorted(tags):
-        if tag == "latest" or re.fullmatch(r"[0-9]+\.[0-9]+", tag):
+        if not re.fullmatch(r"[0-9]+\.[0-9]+", tag):
+            continue
+        if tuple(map(int, tag.split("."))) >= MIN_SUPPORTED_LINE:
             indexes[crane("digest", f"{IMAGE}:{tag}")].add(tag)
+
+    latest = crane("digest", f"{IMAGE}:latest")
+    if latest not in indexes:
+        raise ValueError("latest does not match a supported release line")
+    indexes[latest].add("latest")
     images = defaultdict(set)
     for digest, names in indexes.items():
         index = json.loads(crane("manifest", f"{IMAGE}@{digest}"))

@@ -61,3 +61,13 @@ Run `just check-version` to check the four versions. For local repair,
 `just sync-version` derives the other files from `pyproject.toml`.
 `just set-version X.Y.Z` is a manual fallback. Neither command tags or
 publishes. Use the release PR for routine bumps.
+
+## Enabling main protection
+
+Wait for a human PR, a Renovate PR and both opening and updating a release
+PR. On each head, use `gh pr checks NUMBER` to confirm one successful
+`check`, `container-smoke` and `e2e` from GitHub Actions. Require those
+job names on main, without the reusable workflow's `ci /` prefix. Require
+a PR, select the owner's agreed bypass policy and keep Renovate outside
+the bypass list. On a disposable PR with a failing check confirm GitHub
+reports BLOCKED and automerge cannot complete. Close it without merging.

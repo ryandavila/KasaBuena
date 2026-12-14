@@ -31,6 +31,7 @@ and [release and recovery guide](docs/publishing.md).
   PRs, then require passing checks before merge. Confirm the owner's preference
   for direct pushes before changing bypass permissions. Test that failing
   checks block automerge.
+  Protection deferred until all three PR types have run. See the [activation checklist](docs/publishing.md#enabling-main-protection).
 - [ ] **2. Scan dependencies and images.** Run Trivy against project dependencies
   and both built platforms before publishing. Document severity thresholds,
   handling of unfixed findings and expiry dates for exceptions.

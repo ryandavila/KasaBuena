@@ -17,7 +17,9 @@ the major version.
    Release Please creates the GitHub release and `vX.Y.Z` tag, then dispatches
    [Publish container](../.github/workflows/publish.yml) on that tag.
 4. Check **Publish container** separately. It runs CI on the tag, verifies the
-   version and publishes Linux amd64 and arm64 images at
+   version and builds a multi-platform image. The runner starts each platform
+   (AMD64 natively and ARM64 under QEMU) and checks the architecture, readiness,
+   API and frontend. Both tests must pass before it pushes the tested image to
    `ghcr.io/ryandavila/kasabuena` with tags `X.Y.Z`, `X.Y` and `latest`.
    The GitHub release can appear before the images are available.
 
@@ -29,8 +31,10 @@ repository and public for anonymous pulls.
 ## Validation and recovery
 
 - To validate both architectures without uploading, run **Publish container**
-  on `main` with **publish** unchecked. For a local native build use
-  `just docker-smoke`.
+  on `main` with **publish** unchecked. This runs both smoke tests and skips
+  GHCR login and push. For a local native build use `just docker-smoke`.
+  To test a loaded image, run `bash scripts/container-smoke.sh IMAGE linux/amd64`
+  or use `linux/arm64` on a compatible host.
 - If a release exists but the image failed, rerun its failed publishing job.
   If dispatch failed, use the existing tag, for example
   `gh workflow run publish.yml --ref vX.Y.Z -f publish=true`. Check that it

@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# Build the production Dockerfile and test its default startup command.
+# Test an existing image and platform, or build the native image by default.
 set -euo pipefail
-image=$(docker build --quiet .)
-container=$(docker run --detach --network none --env KASA_FAKE_DEVICES=1 \
+image=${1:-$(docker build --quiet .)}
+platform=${2:-}
+args=()
+if [[ -n "$platform" ]]; then
+    args+=(--platform "$platform" --pull never)
+fi
+container=$(docker run "${args[@]}" --detach --network none --env KASA_FAKE_DEVICES=1 \
     --env KASA_TIMEZONE=America/New_York "$image")
 cleanup() {
     if (( $? != 0 )); then docker logs "$container" >&2 || true; fi
@@ -11,11 +16,19 @@ cleanup() {
 trap cleanup EXIT
 
 # Loopback inside the container avoids host port conflicts and LAN traffic.
-docker exec -i "$container" python - <<'PY'
+docker exec -i "$container" python - "$platform" <<'PY'
 import json
+import platform
 import re
+import sys
 import time
 from urllib.request import urlopen
+
+
+if sys.argv[1]:
+    expected = {"linux/amd64": "x86_64", "linux/arm64": "aarch64"}[sys.argv[1]]
+    assert platform.machine() == expected, (platform.machine(), expected)
+    print(f"Running smoke test on {platform.machine()}")
 
 
 def fetch(path, content_type):

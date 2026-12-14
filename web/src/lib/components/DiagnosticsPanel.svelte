@@ -65,6 +65,14 @@
 			Cloud fallback {report.cloud_fallback_enabled ? 'enabled' : 'disabled'} · {report.cloud_device_count}
 			cloud devices
 		</p>
+		<details class="mt-3 text-sm text-muted">
+			<summary class="cursor-pointer">Background workers</summary>
+			{#each Object.entries(report.background_tasks) as [name, state] (name)}
+				<p class="mt-1 text-xs">
+					{name.replaceAll('_', ' ')} · {state} · retries {report.worker_retries?.[name] ?? 0}
+				</p>
+			{/each}
+		</details>
 		{#each report.warnings as warning, i (i)}<p class="mt-2 text-sm text-muted">{warning}</p>{/each}
 		<p class="mt-3 text-xs text-muted">Last scan: {date(report.last_scan_at)}</p>
 		{#if report.last_scan}

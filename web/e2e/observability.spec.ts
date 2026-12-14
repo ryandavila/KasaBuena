@@ -8,6 +8,8 @@ test('settings show diagnostics and a copyable report', async ({ page, request }
 	await page.getByRole('button', { name: 'Settings', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'Diagnostics' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Copy report' })).toBeEnabled();
+	await page.getByText('Background workers', { exact: true }).click();
+	await expect(page.getByText(/energy recorder · running/)).toBeVisible();
 	await page.getByText('Full report', { exact: true }).click();
 	await expect(page.getByLabel('Diagnostics JSON')).toHaveValue(/python_kasa_version/);
 	await expect(page.getByLabel('Diagnostics JSON')).toHaveValue(/recent_runs/);

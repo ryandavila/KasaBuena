@@ -442,6 +442,7 @@ export interface Diagnostics {
 	cloud_fallback_enabled: boolean;
 	cloud_device_count: number;
 	background_tasks: Record<string, string>;
+	worker_retries?: Record<string, number>;
 	recent_runs: JobRun[];
 	warnings: string[];
 }

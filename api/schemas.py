@@ -109,6 +109,7 @@ class Diagnostics(BaseModel):
     cloud_fallback_enabled: bool
     cloud_device_count: int
     background_tasks: dict[str, str]
+    worker_retries: dict[str, int] = Field(default_factory=dict)
     recent_runs: list[JobRun] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
 

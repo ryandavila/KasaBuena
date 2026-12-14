@@ -113,3 +113,16 @@ def test_absent_energy_meter_does_not_degrade_device_health(caplog):
     assert reg.device_health[device.host].consecutive_failures == 0
     assert reg.device_health[device.host].last_error is None
     assert not caplog.records
+
+
+def test_diagnostics_reports_retry_state(monkeypatch):
+    from api.workers import Worker
+
+    app = FastAPI()
+    app.include_router(routes.router)
+    app.state.workers = [Worker("alerts", AsyncMock(), state="retrying", retries=2)]
+    monkeypatch.setattr(routes, "registry", DeviceRegistry())
+    body = TestClient(app).get("/api/diagnostics").json()
+    assert body["background_tasks"] == {"alerts": "retrying"}
+    assert body["worker_retries"] == {"alerts": 2}
+    assert "Background task alerts retrying." in body["warnings"]

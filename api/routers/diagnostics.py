@@ -34,21 +34,12 @@ async def ready():
 
 @router.get("/diagnostics", response_model=Diagnostics)
 async def diagnostics(request: Request) -> Diagnostics:
-    tasks = getattr(request.app.state, "background_tasks", {})
-    states = {}
-    for name, task in tasks.items():
-        states[name] = (
-            "cancelled"
-            if task.cancelled()
-            else "running"
-            if not task.done()
-            else "failed"
-            if task.exception()
-            else "finished"
-        )
+    workers = getattr(request.app.state, "workers", [])
+    states = {worker.name: worker.state for worker in workers}
+    retries = {worker.name: worker.retries for worker in workers if worker.retries}
     warnings = []
     rules = schedules.list_rules()
-    if registry.startup_error:
+    if registry.startup_error and states.get("discovery") != "retrying":
         warnings.append(
             f"Startup discovery failed ({registry.startup_error}). Restart to retry initialization."
         )
@@ -62,7 +53,7 @@ async def diagnostics(request: Request) -> Diagnostics:
     warnings.extend(
         f"Background task {name} {state}."
         for name, state in states.items()
-        if state in ("failed", "cancelled")
+        if state in ("failed", "cancelled", "retrying")
     )
     for rule in rules:
         result = (rule.get("last_fired") or {}).get("result", "")
@@ -90,6 +81,7 @@ async def diagnostics(request: Request) -> Diagnostics:
         cloud_fallback_enabled=registry._cloud_client is not None,
         cloud_device_count=len(registry._cloud_devices),
         background_tasks=states,
+        worker_retries=retries,
         recent_runs=run_history.all(),
         warnings=warnings,
     )

@@ -411,8 +411,9 @@ and tolerated exceptions. Ordinary discovery timeouts remain silent.
 ### Readiness and diagnostics
 
 `GET /api/health` is process liveness. `GET /api/ready` returns 503 until startup
-initialization and discovery complete successfully, then 200. An initialization
-failure remains not-ready until restart. Docker Compose checks readiness with a
+initialization and discovery complete successfully, then 200. A discovery
+failure keeps readiness at 503 while retries run and after they are exhausted.
+Docker Compose checks readiness with a
 60-second start period; large subnet sweeps may need a longer period.
 
 Open **Settings → Diagnostics** for app/library versions, the latest scan,
@@ -422,6 +423,13 @@ same JSON served by `GET /api/diagnostics`. It contains local host addresses and
 device IDs, but no credentials or webhook URLs. Unreachable cards show a reason
 on hover. Successful device reads reset the failure streak; the previous error
 and its timestamp remain available as history.
+
+**Background workers** shows task state and retry counts. If the energy
+recorder, scheduler, vacation engine or alert evaluator exits unexpectedly,
+the server retries after 1, 5 and 30 seconds, up to three restarts per worker
+per process. Startup discovery retries failures on the same schedule and
+stops after success. Normal shutdown cancels pending retries. A failed worker
+remains visible in Diagnostics until you address the cause and restart.
 
 The latest 200 completed job/delivery records are kept in memory, newest first:
 schedule runs (including missed one-shots), scene applications, vacation switches,

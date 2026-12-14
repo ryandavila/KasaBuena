@@ -1,5 +1,4 @@
 import asyncio
-import contextlib
 from contextlib import asynccontextmanager
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -43,6 +42,7 @@ from .routers.backup import recover_restore
 from .schedule_store import schedules
 from .scheduler import run_scheduler
 from .vacation import engine as vacation_engine
+from .workers import Worker
 
 logger = get_logger(__name__)
 
@@ -55,102 +55,80 @@ except PackageNotFoundError:  # not installed (e.g. running from a bare checkout
 WEB_BUILD_DIR = Path(__file__).resolve().parent.parent / "web" / "build"
 
 
+async def _discover() -> None:
+    await registry.run_startup_discovery()
+    if registry.startup_error:
+        # The registry reports failure through readiness instead of raising.
+        raise RuntimeError(registry.startup_error)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
     setup_logging(settings.kasa_log_level, settings.kasa_log_format)
     logger.info("Starting KasaBuena API")
     recover_restore()
-    if get_settings().kasa_fake_devices:
-        # Test-only seam: seed fakes instead of scanning. One flips its state on
-        # every read, so the SSE stream surfaces a server-initiated change (the
-        # smoke test's live-update case). The scheduler is skipped to keep the
-        # fake run hermetic (no schedule writes/firings against fake devices).
-        # The recorder and alert evaluator DO run here (against the fake
-        # registry, on the same configurable intervals as a real run) because the
-        # alerts e2e spec needs a real power sample and a real evaluator cycle to
-        # observe a threshold-crossing alert end to end.
+    workers: list[Worker] = []
+    if settings.kasa_fake_devices:
+        # Keep real automation and discovery off the fake-device test server.
         from .testing.fake_devices import seed_registry
 
         logger.warning("KASA_FAKE_DEVICES set; serving in-process fake devices")
         seed_registry(registry)
         registry.startup_complete = True
         registry.startup_error = None
-        settings = get_settings()
-        recorder = asyncio.create_task(
-            run_recorder(registry, history, settings.kasa_energy_sample_interval)
-        )
-        alerts = asyncio.create_task(
-            run_alert_evaluator(
-                registry,
-                alert_evaluator,
-                alert_center,
-                alert_thresholds,
-                interval=settings.kasa_alert_interval,
-                history=history,
-                webhook_url=settings.kasa_alert_webhook_url,
-            )
-        )
-        tasks: tuple[asyncio.Task, ...] = (recorder, alerts)
-        app.state.background_tasks = {"energy_recorder": recorder, "alerts": alerts}
     else:
-        # Discovery takes many seconds; run it in the background so the API serves
-        # immediately (the frontend watches registry.discovering via /api/status).
-        # Flag it BEFORE any sibling task can run: the alert evaluator skips its
-        # cycles while discovering, and must not sneak in a first cycle against
-        # the empty registry (it would seed everything unreachable, then fire a
-        # spurious "recovered" storm when the sweep finishes).
+        # Set before siblings start so alerts never seed an empty registry.
         registry.discovering = True
-        discovery = asyncio.create_task(registry.run_startup_discovery())
-        settings = get_settings()
-        # Sample metered devices and persist readings beyond device memory.
-        recorder = asyncio.create_task(
-            run_recorder(registry, history, settings.kasa_energy_sample_interval)
+        workers.extend(
+            [
+                Worker("discovery", _discover, once=True),
+                Worker(
+                    "scheduler",
+                    lambda: run_scheduler(
+                        schedules,
+                        registry,
+                        groups,
+                        broadcaster,
+                        location=settings.location,
+                    ),
+                ),
+                Worker("vacation", vacation_engine.run),
+            ]
         )
-        # Fire schedule rules on the local clock, so timers work for both local
-        # and cloud devices and keep running with no browser open.
-        scheduler = asyncio.create_task(
-            run_scheduler(
-                schedules,
-                registry,
-                groups,
-                broadcaster,
-                # Lets sunrise/sunset rules resolve; None (unset) => they don't fire.
-                location=get_settings().location,
-            )
-        )
-        # Evaluate the alert detectors (reachability + power thresholds) on their
-        # own interval; delivers to the in-app ring buffer and optional webhook.
-        alerts = asyncio.create_task(
-            run_alert_evaluator(
-                registry,
-                alert_evaluator,
-                alert_center,
-                alert_thresholds,
-                interval=settings.kasa_alert_interval,
-                history=history,
-                webhook_url=settings.kasa_alert_webhook_url,
-            )
-        )
-        # Presence simulation ("vacation mode"): while enabled in its config,
-        # randomize a set of lights within a nightly window so the home looks
-        # occupied. Idle (a cheap no-op tick) until the user turns it on.
-        vacation = asyncio.create_task(vacation_engine.run())
-        tasks = (discovery, recorder, scheduler, alerts, vacation)
-        app.state.background_tasks = {
-            "discovery": discovery,
-            "energy_recorder": recorder,
-            "scheduler": scheduler,
-            "alerts": alerts,
-            "vacation": vacation,
-        }
-    yield
-    for task in tasks:
-        task.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await task
-    registry.startup_complete = False
-    await registry.aclose()
+
+    workers.extend(
+        [
+            Worker(
+                "energy_recorder",
+                lambda: run_recorder(
+                    registry, history, settings.kasa_energy_sample_interval
+                ),
+            ),
+            Worker(
+                "alerts",
+                lambda: run_alert_evaluator(
+                    registry,
+                    alert_evaluator,
+                    alert_center,
+                    alert_thresholds,
+                    interval=settings.kasa_alert_interval,
+                    history=history,
+                    webhook_url=settings.kasa_alert_webhook_url,
+                ),
+            ),
+        ]
+    )
+    app.state.workers = workers
+    tasks = [asyncio.create_task(worker.run(), name=worker.name) for worker in workers]
+    try:
+        yield
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        registry.startup_complete = False
+        await registry.aclose()
 
 
 def _mount_spa(app: FastAPI) -> None:

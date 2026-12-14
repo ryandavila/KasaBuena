@@ -1,61 +1,54 @@
-# Publishing KasaBuena containers
+# Releasing KasaBuena
 
-The Publish container workflow builds Linux amd64 and arm64 images at
-`ghcr.io/ryandavila/kasabuena`. It runs CI on the exact revision, including a native production-image
-smoke test, before building the multi-platform image. Only pushed stable release tags publish; ordinary main/PR pushes do
-not upload images. Manual workflow runs validate both builds without uploading.
+**Merge the Release Please PR when you want to ship.** Leave it open to collect
+more changes. Use conventional commits on `main`. A `fix:` normally bumps the
+patch version, a `feat:` bumps the minor version and a breaking change bumps
+the major version.
 
-## First publication
+## Normal release
 
-1. Commit and push the workflows to main. In Actions, run **Publish container →
-   Run workflow** on main for a dry run. Wait for both CI and the build to pass.
-2. Confirm `pyproject.toml` and `uv.lock` contain the intended version (`1.0.0`
-   for the first release). The workflow rejects tags that do not match the
-   application version and rejects prerelease versions.
-3. Tag the verified commit and push that specific tag:
+1. On each push to `main`, [Release Please](../.github/workflows/release-please.yml)
+   runs the shared CI suite. After it passes, Release Please opens or updates
+   a PR when there are releasable changes. The starting point is tag `v1.0.0`.
+2. Review the changelog and proposed version. Check that CI passed on the PR's
+   latest commit. The release workflow explicitly dispatches CI on the PR
+   branch because GitHub restricts events created with `GITHUB_TOKEN`.
+3. Merge the PR with its release title and labels intact. After main CI passes,
+   Release Please creates the GitHub release and `vX.Y.Z` tag, then dispatches
+   [Publish container](../.github/workflows/publish.yml) on that tag.
+4. Check **Publish container** separately. It runs CI on the tag, verifies the
+   version and publishes Linux amd64 and arm64 images at
+   `ghcr.io/ryandavila/kasabuena` with tags `X.Y.Z`, `X.Y` and `latest`.
+   The GitHub release can appear before the images are available.
 
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
+The workflows use the repository token. Keep **Allow GitHub Actions to create
+and approve pull requests** enabled in Actions settings. Only the publishing
+job needs package write access. The GHCR package must be linked to this
+repository and public for anonymous pulls.
 
-4. Watch Publish container complete. It publishes tags `1.0.0`, `1.0`, and
-   `latest`. The latest tag follows the most recently published release, so do
-   not republish an older release if you intend to keep latest on a newer one.
-5. Open your GitHub profile → Packages → kasabuena → Package settings. Change
-   package visibility to **Public**, confirm its source repository is KasaBuena,
-   and check that this repository has Actions access to the package.
-6. Verify an anonymous pull using an empty Docker configuration (or a machine
-   without GHCR credentials), then start the image and check `/api/health` and
-   the UI. Verify both architectures appear in the image manifest:
+## Validation and recovery
 
-   ```bash
-   docker buildx imagetools inspect ghcr.io/ryandavila/kasabuena:1.0.0
-   ```
+- To validate both architectures without uploading, run **Publish container**
+  on `main` with **publish** unchecked. For a local native build use
+  `just docker-smoke`.
+- If a release exists but the image failed, rerun its failed publishing job.
+  If dispatch failed, use the existing tag, for example
+  `gh workflow run publish.yml --ref vX.Y.Z -f publish=true`. Check that it
+  is the newest stable release first. Republishing an older version moves
+  `latest` backwards. A branch cannot publish, even with the input enabled.
+- Verify the multi-platform image with
+  `docker buildx imagetools inspect ghcr.io/ryandavila/kasabuena:X.Y.Z`.
+  Manually pushed stable tags also trigger publishing. Never move existing tags.
 
-7. Create the GitHub release for the existing tag with migration notes. Upgrade
-   existing installations using the README instructions and GHCR Compose override.
+## Version files
 
-No personal access token or custom repository secret is required: the workflow
-uses GitHub's automatic `GITHUB_TOKEN` with `packages: write` only in the publish
-job. Actions must be enabled and repository policies must permit the Docker
-Actions used by the workflow. Newly published packages default to private.
+The Python strategy updates `pyproject.toml` and the changelog. The manifest
+tracks the root package. The extra-file rules update the Compose image default
+and the KasaBuena package in `uv.lock`. Keep the Compose version marker.
+The TOML updater wraps scalar fields, so the package selector matches
+`name.value`. Verify that selector when upgrading Release Please.
 
-If publishing reports permission denied, check package Actions access and any
-repository/organization restrictions on package creation. An existing package
-created outside Actions may need to be linked explicitly.
-
-## Later releases
-
-Run `just set-version X.Y.Z` with the intended stable version. This updates
-`pyproject.toml`, the application entry in `uv.lock` and the Compose image
-default. If you already edited `pyproject.toml`, use `just sync-version`.
-The installation instructions link to those files so historical examples
-can keep their original versions.
-
-Run `just check`, commit and push the changes, then tag that commit as
-`vX.Y.Z`. CI checks the files agree and publishing checks the tag too.
-Neither local version command creates a commit, tag or release. Do not
-move existing release tags.
-
-Reference: [GitHub Container registry documentation](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
+Run `just check-version` to check the four versions. For local repair,
+`just sync-version` derives the other files from `pyproject.toml`.
+`just set-version X.Y.Z` is a manual fallback. Neither command tags or
+publishes. Use the release PR for routine bumps.

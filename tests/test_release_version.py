@@ -15,6 +15,7 @@ def metadata(tmp_path, monkeypatch):
         '[[package]]\nname = "kasabuena"\nversion = "1.2.3"'
     )
     compose.write_text("image: app:${KASABUENA_IMAGE_TAG:-1.2.3}\n")
+    (tmp_path / ".release-please-manifest.json").write_text('{".": "1.2.3"}')
     return tmp_path
 
 
@@ -46,3 +47,12 @@ def test_sync_updates_only_the_image_default(metadata, monkeypatch):
         release.COMPOSE.read_text()
         == "# 1.2.2\nimage: app:${KASABUENA_IMAGE_TAG:-1.2.3}\n"
     )
+
+
+def test_manifest_must_follow_the_project_version(metadata, monkeypatch):
+    monkeypatch.setattr(release.subprocess, "run", Mock())
+    (metadata / ".release-please-manifest.json").write_text('{".": "1.2.2"}')
+    with pytest.raises(SystemExit, match="Stale Release Please manifest"):
+        release.check()
+    release.sync(None)
+    release.check("v1.2.3")

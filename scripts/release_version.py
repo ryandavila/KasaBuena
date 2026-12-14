@@ -1,6 +1,7 @@
 """Check or synchronize release metadata without creating a tag or publishing."""
 
 import argparse
+import json
 import re
 import subprocess
 import tomllib
@@ -29,6 +30,9 @@ def check(tag: str | None = None) -> None:
         raise SystemExit("Stale uv.lock. Run just sync-version")
     if IMAGE.findall(COMPOSE.read_text()) != [value]:
         raise SystemExit("Stale Compose image version. Run just sync-version")
+    manifest = json.loads((ROOT / ".release-please-manifest.json").read_text())
+    if manifest.get(".") != value:
+        raise SystemExit("Stale Release Please manifest. Run just sync-version")
     print(f"Release metadata matches v{value}")
 
 
@@ -42,7 +46,12 @@ def sync(new: str | None) -> None:
         subprocess.run(["uv", "version", "--no-sync", new], cwd=ROOT, check=True)
     else:
         subprocess.run(["uv", "lock"], cwd=ROOT, check=True)
-    COMPOSE.write_text(IMAGE.sub(version(), text))
+    value = version()
+    COMPOSE.write_text(IMAGE.sub(value, text))
+    manifest = ROOT / ".release-please-manifest.json"
+    versions = json.loads(manifest.read_text())
+    versions["."] = value
+    manifest.write_text(json.dumps(versions, indent=2) + "\n")
     check()
 
 

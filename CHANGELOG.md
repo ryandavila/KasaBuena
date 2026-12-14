@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.1.2](https://github.com/ryandavila/KasaBuena/compare/v1.1.1...v1.1.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **ci:** include SvelteKit virtual imports in frontend coverage ([c856381](https://github.com/ryandavila/KasaBuena/commit/c856381abd7f7bb0c867458529185eb074658108))
+* **docker:** run the API without root or build tools on a read-only filesystem ([47d1084](https://github.com/ryandavila/KasaBuena/commit/47d1084abf68a58a8c7ac4e32b92dcb2406d0230))
+
+
+### Documentation
+
+* **ci:** merge v1.1.1 verification results ([#5](https://github.com/ryandavila/KasaBuena/issues/5)) ([de002ed](https://github.com/ryandavila/KasaBuena/commit/de002ed52b64d73e2a9c96f321ad284339a36c6e))
+* **ci:** record release checks and v1.1.1 verification ([de002ed](https://github.com/ryandavila/KasaBuena/commit/de002ed52b64d73e2a9c96f321ad284339a36c6e))
+* **ci:** record v1.1.1 publication and platform attestations ([2b3c23a](https://github.com/ryandavila/KasaBuena/commit/2b3c23aa227dc682c01b993083362e12419ea5ed))
+* record protected main and prioritize product reliability work ([1d18843](https://github.com/ryandavila/KasaBuena/commit/1d188439adcdfd850d264fa1f29f07cd765a2a72))
+
 ## [1.1.1](https://github.com/ryandavila/KasaBuena/compare/v1.1.0...v1.1.1) (2026-12-14)
 
 

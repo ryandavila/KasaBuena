@@ -269,3 +269,9 @@ _browser-test project port:
     done
     if [ "${ready:-0}" != "1" ]; then echo "${project} server did not become ready on ${base}"; exit 1; fi
     cd web && E2E_BASE_URL="$base" bunx playwright test --project="$project"
+
+# Check Actions workflows and shell scripts (requires actionlint and ShellCheck)
+[group('quality')]
+ci-lint:
+    actionlint
+    shellcheck scripts/*.sh

@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_call:
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   UV_LOCKED: "1"
 
@@ -17,73 +21,47 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build and smoke-test production image
         run: bash scripts/container-smoke.sh
 
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install just
-        uses: extractions/setup-just@v4
+      - uses: ./.github/actions/setup
 
-      - name: Install uv
-        # setup-uv stopped publishing major tags in v8 — pin the full version
-        uses: astral-sh/setup-uv@v10.4.2
-
-      - name: Install bun
-        uses: oven-sh/setup-bun@v2
-
-      # vitest runs under Node, not bun. Pin it so the runner's default can't
-      # drift below what jsdom requires (>=22.22.2 / >=24.15.0 / >=26).
-      - name: Install Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: "26"
-
-      - name: Install Python dependencies
-        run: uv sync --locked --dev
-
-      - name: Install frontend dependencies
-        run: cd web && bun install --frozen-lockfile
+      - name: Lint workflows and shell scripts
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          PATH="$(go env GOPATH)/bin:$PATH" just ci-lint
 
       - name: Run formatting, lint, typecheck, and tests
         run: just ci
 
-  # Browser smoke test in a separate job so the fast `check` job above stays lean
-  # and unchanged. Mirrors its just/uv/bun setup, plus a Playwright browser install.
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install just
-        uses: extractions/setup-just@v4
-
-      - name: Install uv
-        # setup-uv stopped publishing major tags in v8 — pin the full version
-        uses: astral-sh/setup-uv@v10.4.2
-
-      - name: Install bun
-        uses: oven-sh/setup-bun@v2
-
-      # vitest runs under Node, not bun. Pin it so the runner's default can't
-      # drift below what jsdom requires (>=22.22.2 / >=24.15.0 / >=26).
-      - name: Install Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: "26"
-
-      - name: Install Python dependencies
-        run: uv sync --locked --dev
-
-      - name: Install frontend dependencies
-        run: cd web && bun install --frozen-lockfile
+      - uses: ./.github/actions/setup
 
       - name: Install Playwright browser
         run: cd web && bunx playwright install --with-deps chromium
 
       - name: Run end-to-end smoke test
         run: just e2e
+
+      - name: Save browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            web/build/.playwright/
+            web/build/playwright-report/
+          include-hidden-files: true
+          retention-days: 5

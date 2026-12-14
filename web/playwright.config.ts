@@ -23,10 +23,11 @@ export default defineConfig({
 	retries: 0,
 	// `list` avoids spawning the HTML report server (which would hang CI), and
 	// artifacts land under the gitignored build dir so they never trip `just ci`.
-	reporter: 'list',
+	reporter: [['list'], ['junit', { outputFile: 'build/playwright-report/results.xml' }]],
 	outputDir: 'build/.playwright',
 	use: {
 		baseURL,
+		screenshot: 'only-on-failure',
 		trace: 'retain-on-failure'
 	},
 	// Two projects so `just e2e`'s default run (all projects) never executes the

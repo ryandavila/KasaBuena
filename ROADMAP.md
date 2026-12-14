@@ -39,6 +39,7 @@ and [release and recovery guide](docs/publishing.md).
 - [ ] **3. Verify GHCR after publishing.** Check the version tag and applicable
   aliases against the expected digest. Verify both platforms, version and
   source revision. Fail visibly on missing or mismatched images.
+  Registry fixtures cover missing images, digest, platform and label failures. Live verification awaits an approved release.
 - [ ] **4. Prevent tag downgrades.** Ensure older releases and overlapping runs
   cannot move `latest` or `X.Y` backwards. Test numeric version ordering,
   backports and reruns. Keep exact version tags immutable.

@@ -75,6 +75,7 @@ jobs:
             org.opencontainers.image.licenses=GPL-3.0
 
       - name: Build and load both platforms
+        id: build
         uses: docker/build-push-action@v7.4.0
         with:
           context: .
@@ -108,11 +109,15 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Push tested images
+      - name: Install crane
+        if: steps.version.outputs.publish == 'true'
+        run: go install github.com/google/go-containerregistry/cmd/crane@v0.22.1
+
+      - name: Push and verify tested images
         if: steps.version.outputs.publish == 'true'
         env:
           TAGS: ${{ steps.meta.outputs.tags }}
+          DIGEST: ${{ steps.build.outputs.digest }}
         run: |
-          while IFS= read -r tag; do
-            docker push "$tag"
-          done <<< "$TAGS"
+          PATH="$(go env GOPATH)/bin:$PATH"
+          python3 scripts/publish_image.py

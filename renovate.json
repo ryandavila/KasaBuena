@@ -42,7 +42,7 @@
       "allowedVersions": "<7 || >=7.1.0"
     },
     {
-      "matchManagers": ["pep621", "bun", "github-actions", "dockerfile"],
+      "matchManagers": ["pep621", "bun", "dockerfile"],
       "matchUpdateTypes": ["patch"],
       "automerge": true
     },
@@ -55,6 +55,11 @@
       "matchManagers": ["bun"],
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "frontend dependencies ({{updateType}})"
+    },
+    {
+      "matchManagers": ["bun"],
+      "matchPackageNames": ["vitest", "@vitest/coverage-v8"],
+      "groupName": "Vitest and coverage ({{updateType}})"
     },
     {
       "matchManagers": ["github-actions"],

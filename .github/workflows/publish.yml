@@ -27,6 +27,9 @@ jobs:
     if: github.repository == 'ryandavila/KasaBuena'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      built: ${{ steps.build.outputs.digest }}
+      published: ${{ steps.registry.outputs.digest }}
     permissions:
       contents: read
       packages: write
@@ -91,9 +94,11 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Smoke test Linux AMD64
+        id: amd64
         run: bash scripts/container-smoke.sh kasabuena:smoke linux/amd64
 
       - name: Smoke test Linux ARM64
+        id: arm64
         run: bash scripts/container-smoke.sh kasabuena:smoke linux/arm64
 
       - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
@@ -101,6 +106,7 @@ jobs:
           version: v0.77.0
 
       - name: Scan dependencies and both tested images
+        id: scan
         run: bash scripts/scan-release.sh
 
       - name: Log in to GHCR
@@ -116,9 +122,74 @@ jobs:
         run: go install github.com/google/go-containerregistry/cmd/crane@v0.22.1
 
       - name: Push and verify tested images
+        id: registry
         if: steps.version.outputs.publish == 'true'
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: |
           PATH="$(go env GOPATH)/bin:$PATH"
           python3 scripts/publish_image.py
+
+      - name: Summarize test and publication results
+        if: always()
+        env:
+          BUILT: ${{ steps.build.outputs.digest }}
+          AMD: ${{ steps.amd64.outcome }}
+          ARM: ${{ steps.arm64.outcome }}
+          SCAN: ${{ steps.scan.outcome }}
+          PUSH: ${{ steps.registry.outcome }}
+        run: |
+          {
+            echo '### Container checks'
+            echo
+            echo "- Built index \`$BUILT\`"
+            echo "- Linux AMD64 smoke test — $AMD"
+            echo "- Linux ARM64 smoke test — $ARM"
+            echo "- Trivy — $SCAN"
+            echo "- GHCR publication and verification — $PUSH"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  sign:
+    needs: publish
+    if: needs.publish.outputs.published != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      IMAGE: ghcr.io/ryandavila/kasabuena
+      DIGEST: ${{ needs.publish.outputs.published }}
+    steps:
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Never issue fresh provenance for an older index recovered on a rerun.
+      - name: Sign the tested index with the release workflow identity
+        if: needs.publish.outputs.built == needs.publish.outputs.published
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ env.DIGEST }}
+          push-to-registry: true
+          create-storage-record: false
+
+      - name: Require verified provenance for this repository, workflow and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for delay in 0 5 15 30; do
+            sleep "$delay"
+            if gh attestation verify "oci://$IMAGE@$DIGEST" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/publish.yml" \
+              --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" --deny-self-hosted-runners; then
+              echo "Verified signed provenance for $DIGEST" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          exit 1

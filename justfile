@@ -274,4 +274,28 @@ _browser-test project port:
 [group('quality')]
 ci-lint:
     actionlint
-    shellcheck scripts/*.sh
+    shellcheck scripts/*.sh .githooks/pre-commit
+
+# Collect both unit-test baselines without imposing a minimum
+[group('quality')]
+coverage:
+    uv run python -m pytest --cov=api --cov-report=term --cov-report=json:build/python-coverage.json
+    cd web && bun run test:run --coverage
+    python3 scripts/coverage_summary.py
+
+[private]
+ci-coverage: check-version format-check lint typecheck coverage
+
+# Reproduce CI and the native production smoke test
+[group('quality')]
+verify: ci-lint ci-coverage e2e docker-smoke
+
+# Check staged content without installing a hook
+[group('quality')]
+pre-commit:
+    .githooks/pre-commit
+
+# Measure the production image, frontend assets and fake-device API
+[group('quality')]
+profile:
+    bash scripts/profile.sh

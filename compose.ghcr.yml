@@ -3,4 +3,6 @@
 # docker compose -f compose.yml -f compose.ghcr.yml up -d --no-build
 services:
   kasabuena:
+    # Older releases started through uv, which writes to the root filesystem.
+    command: ["/app/.venv/bin/python", "-m", "api.main"]
     image: ghcr.io/ryandavila/kasabuena:${KASABUENA_IMAGE_TAG:-1.1.1} # x-release-please-version

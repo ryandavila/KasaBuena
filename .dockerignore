@@ -36,3 +36,7 @@ data
 .ruff_cache
 web/.env
 web/.env.*
+
+# Local test reports and Git tooling
+build/
+.githooks

@@ -53,9 +53,17 @@ regenerate with <code>just screenshots</code>.</sub>
 ```bash
 git clone https://github.com/ryandavila/KasaBuena.git
 cd KasaBuena
+mkdir -p data logs
+export KASABUENA_UID=$(id -u) KASABUENA_GID=$(id -g)
 docker compose up -d
 # open http://localhost:8080
 ```
+
+Local builds run as UID/GID 1000 by default with a read-only root filesystem.
+Run the commands as a non-root user. To persist a different UID/GID, put
+`KASABUENA_UID` and `KASABUENA_GID` in `.env`. On Linux, check that this
+user owns or can write both bind mounts **and their existing contents**
+before upgrading. Back up existing state before changing permissions.
 
 > **Newer plugs (including KP125M Matter plugs):** some firmware requires both
 > TP-Link account credentials and **Third-Party Compatibility** enabled in the
@@ -72,7 +80,7 @@ docker compose up -d
 ### Prebuilt container
 
 Release images are published to `ghcr.io/ryandavila/kasabuena` for Linux amd64
-and arm64. Use the same checkout and data directories with the image override.
+and arm64. Prepare the writable data and logs directories and UID/GID as above.
 
 ```bash
 docker compose -f compose.yml -f compose.ghcr.yml pull
@@ -357,7 +365,7 @@ All devices supported by python-kasa, including:
 - Confirm devices are powered on and on the same network segment as the host.
 - In Docker (bridge mode), broadcast discovery won't work — add devices by IP in
   the Discovery tab, or use host networking on Linux.
-- Verify with python-kasa directly: `docker compose exec kasabuena uv run kasa discover`.
+- Verify with python-kasa directly: `docker compose exec kasabuena kasa discover`.
 
 **Permission issues**
 - Ensure `./logs` and `./data` are writable by the container/user (both are
@@ -455,3 +463,22 @@ failures. Uncaught error messages may contain application-specific text.
 The observability rollout implements plan phases 0, 1, 2, 4 and 5. Prometheus
 metrics (phase 3) and OpenTelemetry tracing (phase 6) remain deferred: ordinary
 operation and diagnostics require no external monitoring services.
+
+### Reproduce CI and measure changes
+
+After `just setup`, install actionlint (CI uses v1.7.12) and ShellCheck
+and start Docker. Use `just verify` for the workflow and shell checks,
+formatting, lint, types, unit coverage, Playwright and the native production
+smoke test. Use `just coverage` for line coverage alone. The CI check summary
+shows both suites without enforcing a minimum.
+
+Run `just pre-commit` for a staged-file check. To opt into this hook on every
+commit, first check `git config --get core.hooksPath` and any existing
+hooks under `.git/hooks`. If no other hooks are in use, run
+`git config --local core.hooksPath .githooks`. Undo this setting with
+`git config --local --unset core.hooksPath`.
+
+Run `just profile` for local image size, aggregate frontend asset sizes and
+50 warm API requests per endpoint. It uses isolated fake devices and does
+not measure device or LAN latency. See the [product roadmap](docs/product.md)
+for the first measurements and proposed work.

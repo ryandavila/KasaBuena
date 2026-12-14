@@ -6,8 +6,11 @@ pending work when the app is active.
 
 - Routine PRs open on Mondays from midnight to 6 a.m. in New York.
 - Python packages, frontend packages, Docker images and GitHub Actions each
-  get separate patch and minor groups. Only regular patch PRs qualify for
-  Renovate-managed auto-merge after passing checks.
+  get separate patch and minor groups. Keep Vitest and its coverage provider
+  together. Review all action updates manually because workflows handle release
+  credentials. Only routine Python dependency, Bun and Docker image patches
+  qualify for Renovate-managed auto-merge after all required checks pass.
+  GitHub native auto-merge is off. Renovate must rebase outdated PRs.
 - Review minor updates, individual major updates and weekly lockfile
   maintenance manually. Review Python runtime changes together across
   `.python-version`, the Docker image and the project minimum. CI uses the

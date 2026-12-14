@@ -81,7 +81,9 @@ def test_recover_existing_index(monkeypatch):
     monkeypatch.setattr(
         subprocess, "run", lambda *args, **kwargs: pytest.fail("overwrote exact tag")
     )
-    registry.publish("1.2.0", "abc", "rebuild")
+    digest, tags, _ = registry.publish("1.2.0", "abc", "rebuild")
+    assert digest == "original"
+    assert tags == ["1.2.0", "1.2", "latest"]
     assert ("tag", registry.IMAGE + "@original", "latest") in calls
     assert ("1.2", "original", "1.2.0", "abc") in calls
 

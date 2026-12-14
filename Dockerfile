@@ -6,15 +6,15 @@ RUN bun install --frozen-lockfile
 COPY web/ ./
 RUN bun run build
 
-# Stage 2: Python runtime that serves the API and the built frontend.
-FROM python:3.15.3-slim
+# Use the same interpreter and filesystem paths for the venv and runtime.
+FROM python:3.15.3-slim AS base
 
 WORKDIR /app
 
 # uv handles all installs. Drop pip and its vendored dependencies.
 RUN python -m pip uninstall -y pip
 
-# Install uv
+FROM base AS dependencies
 COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /bin/uv
 
 # Install Python dependencies
@@ -25,15 +25,19 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY api/ ./api/
 RUN uv sync --frozen --no-dev
 
-# Built frontend from stage 1 (served by the API at /)
+# Only copy runtime files. Leave uv, its caches and the toolchain behind.
+FROM base AS runtime
+COPY --from=dependencies /app/.venv /app/.venv
+COPY api/ ./api/
+RUN install -d -o 1000 -g 1000 data logs
+USER 1000:1000
 COPY --from=web /web/build ./web/build
 
 EXPOSE 8080
 
-ENV PYTHONUNBUFFERED=1 \
+ENV PATH="/app/.venv/bin:${PATH}" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     KASA_HOST=0.0.0.0 \
     KASA_PORT=8080 \
     KASA_LOG_FORMAT=json
 
-# Dependencies are installed during the build; never sync dev tools at startup.
-CMD ["uv", "run", "--no-sync", "python", "-m", "api.main"]
+CMD ["python", "-m", "api.main"]

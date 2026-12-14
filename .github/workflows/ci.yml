@@ -3,6 +3,11 @@ name: CI
 on:
   # Main pushes run this same suite through release-please.yml.
   workflow_dispatch:
+    inputs:
+      arm_benchmark:
+        description: Compare native and emulated ARM64 smoke tests on the same published digest
+        type: boolean
+        default: false
   pull_request:
   workflow_call:
 
@@ -39,7 +44,10 @@ jobs:
           PATH="$(go env GOPATH)/bin:$PATH" just ci-lint
 
       - name: Run formatting, lint, typecheck, and tests
-        run: just ci
+        run: just ci-coverage
+
+      - name: Report unit coverage
+        run: python3 scripts/coverage_summary.py >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
     runs-on: ubuntu-latest
@@ -65,3 +73,30 @@ jobs:
             web/build/playwright-report/
           include-hidden-files: true
           retention-days: 5
+
+  arm-benchmark:
+    if: github.event_name == 'workflow_dispatch' && inputs.arm_benchmark
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up emulation on AMD64 only
+        if: runner.arch == 'X64'
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
+      - name: Compare three warm ARM64 smoke tests
+        env:
+          LEGACY_BENCHMARK: "1" # The fixed v1.1.1 comparison image predates non-root execution.
+          IMAGE: ghcr.io/ryandavila/kasabuena@sha256:96b3cc45e7f6325dc710808f7442a0057a084d1c0e88151a37cdea4eb91e55dc
+        run: |
+          docker pull --platform linux/arm64 "$IMAGE"
+          for trial in 1 2 3; do
+            start=$(date +%s%3N)
+            bash scripts/container-smoke.sh "$IMAGE" linux/arm64
+            echo "$RUNNER_ARCH trial $trial took $(( $(date +%s%3N) - start )) ms" | tee -a "$GITHUB_STEP_SUMMARY"
+          done

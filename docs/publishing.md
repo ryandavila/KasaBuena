@@ -46,7 +46,7 @@ New release PRs will be authored by the token owner.
 GitHub requires approval for PR events generated with
 `GITHUB_TOKEN`, so the PR step fails explicitly if the secret is absent.
 Tagging and the publisher dispatch still use `GITHUB_TOKEN` to avoid a
-second tag-triggered publication. Only the publishing job needs package
+second tag-triggered publication. Only the publisher and signing jobs need package
 write access. The GHCR package must be linked to this repository and public
 for anonymous pulls.
 
@@ -84,13 +84,12 @@ publishes. Use the release PR for routine bumps.
 
 ## Enabling main protection
 
-Wait for a human PR, a Renovate PR and both opening and updating a release
-PR. On each head, use `gh pr checks NUMBER` to confirm one successful
-`check`, `container-smoke` and `e2e` from GitHub Actions. Require those
-job names on main, without the reusable workflow's `ci /` prefix. Require
-a PR, select the owner's agreed bypass policy and keep Renovate outside
-the bypass list. On a disposable PR with a failing check confirm GitHub
-reports BLOCKED and automerge cannot complete. Close it without merging.
+The [active main ruleset](https://github.com/ryandavila/KasaBuena/rules/29447896)
+requires an up-to-date PR with resolved discussions and GitHub Actions checks
+`check`, `container-smoke` and `e2e`. Nobody has bypass, including admins.
+No second reviewer is required. Keep Renovate under the same rules.
+Before renaming jobs, update the ruleset in stages so the old checks
+continue running until the replacements are available.
 
 ## Release scans
 
@@ -127,3 +126,36 @@ for arch in amd64 arm64; do
   done
 done
 ```
+
+## Verify signed release identity
+
+Starting with the first release built from the signing workflow, the separate
+`sign` job signs the published index digest using GitHub Actions OIDC.
+The index binds both platform manifests and their BuildKit statements.
+Check the signing job before treating a release as verified. v1.1.1 predates
+signing. To verify a later release, use the index digest from the build and
+the commit of the trusted Git tag in your local checkout.
+
+```bash
+repo=ryandavila/KasaBuena
+gh attestation verify "oci://ghcr.io/ryandavila/kasabuena@${DIGEST:?set index digest}" \
+  --repo "$repo" --signer-workflow "$repo/.github/workflows/publish.yml" \
+  --source-ref "refs/tags/${TAG:?set release tag including v}" \
+  --source-digest "$(git rev-parse "$TAG^{commit}")" --deny-self-hosted-runners
+```
+
+If signing fails, rerun the failed signing job on the original build. A full
+rerun with a different digest will only verify existing provenance for the
+immutable release. Never move an exact tag to repair a missing signature.
+
+## Scheduled image checks
+
+The read-only [rescan workflow](../.github/workflows/rescan.yml) runs Tuesdays
+at 12:17 UTC and on manual dispatch. It resolves `latest` and each numeric
+`X.Y` alias, scans both platforms by digest, and combines identical findings
+across releases and architectures in a single job summary. A scanner error
+or fixable HIGH/CRITICAL finding fails that run. It opens no issues. Check the
+affected lines and fixed versions before preparing a patch or advising an
+upgrade. Older lines stay visible even after a newer minor release ships.
+
+With crane and Trivy on PATH, reproduce it with `python3 -m scripts.rescan`.

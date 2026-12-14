@@ -4,6 +4,11 @@ set -euo pipefail
 image=${1:-$(docker build --quiet .)}
 platform=${2:-}
 args=()
+if [[ "${LEGACY_BENCHMARK:-0}" != 1 ]]; then
+    args+=(--read-only --cap-drop ALL --security-opt no-new-privileges
+           --tmpfs /tmp:mode=1777 --tmpfs "/app/logs:uid=1000,gid=1000"
+           --tmpfs "/app/data:uid=1000,gid=1000")
+fi
 if [[ -n "$platform" ]]; then
     args+=(--platform "$platform" --pull never)
 fi
@@ -14,6 +19,9 @@ cleanup() {
     docker rm --force "$container" >/dev/null
 }
 trap cleanup EXIT
+if [[ "${LEGACY_BENCHMARK:-0}" != 1 ]]; then
+    docker exec "$container" python -c 'import os; assert os.geteuid() != 0 and os.access("/app/data", os.W_OK)'
+fi
 
 # Loopback inside the container avoids host port conflicts and LAN traffic.
 docker exec -i "$container" python - "$platform" <<'PY'

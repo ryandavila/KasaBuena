@@ -2,9 +2,9 @@
 
 ## CI/CD
 
-Start with the release PR check below, then work through items 1–10 in
-logical Conventional Commits. Keep 11–14 as separate follow-ups. Check off
-each item when verified and link the relevant PR or Actions run.
+The primary release checks are verified. See the [product and performance
+review](docs/product.md) for application priorities and the follow-ups below
+for work awaiting deployment or a release.
 
 ### Current baseline
 
@@ -14,9 +14,9 @@ on the release tag. The publisher tests AMD64 natively and ARM64
 under QEMU before pushing. See the [successful dry run][dry]
 and [release and recovery guide](docs/publishing.md).
 
-### Start here — release PR checks
+### Release PR checks
 
-- [ ] Resolve the duplicate CI run before requiring checks on main.
+- [x] Resolve the duplicate CI run before requiring checks on main.
   [PR #4](https://github.com/ryandavila/KasaBuena/pull/4) removed the extra
   dispatch and uses `RELEASE_PR_TOKEN` for release PR writes. Tagging still
   uses `GITHUB_TOKEN`.
@@ -28,19 +28,26 @@ and [release and recovery guide](docs/publishing.md).
     updated PR #3 to `b5b2cfa`. Exactly [one automatic CI run](https://github.com/ryandavila/KasaBuena/actions/runs/49203801990)
     started immediately on `pull_request` without manual approval or dispatch.
     All three checks passed on the first attempt.
-  - [ ] Confirm the same behavior when Release Please opens its next new PR.
+  - [x] [Release Please](https://github.com/ryandavila/KasaBuena/actions/runs/49206554125)
+    opened [PR #8](https://github.com/ryandavila/KasaBuena/pull/8) with
+    [one successful automatic run](https://github.com/ryandavila/KasaBuena/actions/runs/49206740383)
+    and no manual approval.
 
 ### High priority
 
-- [ ] **1. Protect main.** Verify check names on ordinary, Renovate and release
+- [x] **1. Protect main.** Verify check names on ordinary, Renovate and release
   PRs, then require passing checks before merge. Confirm the owner's preference
   for direct pushes before changing bypass permissions. Test that failing
   checks block automerge.
   [Ordinary PR #4](https://github.com/ryandavila/KasaBuena/actions/runs/49201843262)
   and [release PR #3](https://github.com/ryandavila/KasaBuena/actions/runs/49203801990)
-  both report `check`, `container-smoke` and `e2e`. Verify Renovate PRs and
-  the next release PR opening before enabling protection. See the
-  [activation checklist](docs/publishing.md#enabling-main-protection).
+  use the same `check`, `container-smoke` and `e2e` jobs as
+  [Renovate PR #6](https://github.com/ryandavila/KasaBuena/pull/6).
+  [Main rules](https://github.com/ryandavila/KasaBuena/rules/29447896)
+  require an up-to-date PR with all three checks and no bypass, even for admins.
+  [Probe #7](https://github.com/ryandavila/KasaBuena/pull/7) was blocked with
+  one failed check and two passing checks, then closed without merging.
+  Native auto-merge is off. Renovate handles eligible patches.
 - [x] **2. Scan dependencies and images.** Run Trivy against project dependencies
   and both built platforms before publishing. Document severity thresholds,
   handling of unfixed findings and expiry dates for exceptions.
@@ -91,14 +98,42 @@ and [release and recovery guide](docs/publishing.md).
 
 ### Follow-ups
 
-- [ ] **11. Track coverage.** Report pytest and Vitest coverage on PRs and
+[PR #9](https://github.com/ryandavila/KasaBuena/pull/9) adds these changes.
+The [publisher dry run](https://github.com/ryandavila/KasaBuena/actions/runs/49207119269)
+passed both hardened platform tests, Trivy and the check summary. Publishing
+and signing were skipped.
+
+- [x] **11. Track coverage.** Report pytest and Vitest coverage on PRs and
   establish baselines before enforcing regression limits.
-- [ ] **12. Evaluate native ARM64 runners.** Compare runtime, cost and reliability
+  `just coverage` reports line coverage for all API modules and frontend
+  TypeScript and Svelte sources. Initial local baseline was 93.06% (2936/3155)
+  and 22.39% (411/1836). No minimum is enforced.
+- [x] **12. Evaluate native ARM64 runners.** Compare runtime, cost and reliability
   with QEMU while preserving the requirement to publish the tested images.
+  [Three trials per runner](https://github.com/ryandavila/KasaBuena/actions/runs/49206636798)
+  used the same v1.1.1 index. All six passed. Native ARM64 median smoke time
+  was 2.428 s versus 29.292 s under QEMU, excluding setup and pull. Both
+  [standard public runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+  have no per-minute charge. Keep QEMU for publication until a full comparison
+  includes transferring the exact tested image between runners. Three trials
+  are insufficient to establish long-term reliability.
 - [ ] **13. Summarize releases.** Include digests, pull commands, platform
   results and release links in the GitHub Actions job summary.
+  Added dry-run results and publication details using the verified registry
+  digest, including recovery when a rebuild differs from the original.
+  Verify the release link and pull commands on the next live publication.
 - [ ] **14. Schedule rescans.** Periodically scan published images for newly
   disclosed vulnerabilities and report actionable findings without duplicates.
+  Added [Tuesday scans](.github/workflows/rescan.yml) for all minor lines.
+  The local GHCR scan found 34 fixable high/critical package-version findings
+  on 1.0 and none on 1.1.1. Confirm the first scheduled run after merge.
+
+### Release hardening
+
+- [ ] Confirm [signed index provenance](docs/publishing.md#verify-signed-release-identity)
+  on the next approved release. The existing v1.1.1 image predates signing.
+- [ ] Decide whether to backport fixes for 1.0 or retire that line. Prefer
+  v1.1.1 over 1.0 for current deployments.
 
 ### Verification
 

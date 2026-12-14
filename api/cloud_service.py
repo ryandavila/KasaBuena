@@ -375,7 +375,7 @@ class CloudDevice:
             now = datetime.now()
             year, month, today = now.year, now.month, now.day
 
-        async def per_child(cid: str) -> tuple[dict, ...]:
+        async def per_child(cid: str) -> list[dict]:
             calls = [
                 self._emeter(cid, "get_realtime", {}),
                 self._emeter(cid, "get_daystat", {"year": year, "month": month}),

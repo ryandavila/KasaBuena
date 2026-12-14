@@ -71,20 +71,20 @@ def setup_logging(log_level="INFO", log_format="text", *, logs_dir=Path("logs"))
     root.setLevel(log_level)
     # Only replace our own handlers; preserve test capture and embedding hosts.
     for handler in root.handlers[:]:
-        if getattr(handler, "_kasabuena", False):
+        if handler.name in {"kasabuena.console", "kasabuena.file"}:
             root.removeHandler(handler)
             handler.close()
-    handlers = [
-        logging.StreamHandler(),
-        logging.handlers.RotatingFileHandler(
+    handlers = {
+        "kasabuena.console": logging.StreamHandler(),
+        "kasabuena.file": logging.handlers.RotatingFileHandler(
             logs_dir / "kasabuena.log",
             maxBytes=10 * 1024 * 1024,
             backupCount=5,
             encoding="utf-8",
         ),
-    ]
-    for handler in handlers:
-        handler._kasabuena = True
+    }
+    for name, handler in handlers.items():
+        handler.name = name
         handler.setLevel(log_level)
         handler.setFormatter(formatter)
         handler.addFilter(ContextFilter())

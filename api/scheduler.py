@@ -238,6 +238,8 @@ async def fire_rule(rule: dict, *, registry, groups) -> str:
         # service's partial-failure-tolerant fan-out; an unknown/deleted scene is
         # reported, never fatal to the loop.
         scene_id = rule.get("scene_id")
+        if not isinstance(scene_id, str):
+            return "error: unknown scene"
         try:
             result = await apply_scene(scene_id)
         except SceneNotFoundError:

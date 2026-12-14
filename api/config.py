@@ -156,9 +156,9 @@ class Settings(BaseSettings):
     # only a set-but-bad value warns.
 
     @staticmethod
-    def _lenient_number(
-        value: object, name: str, default: float | None, minimum: float | None = None
-    ) -> float | None:
+    def _lenient_number[T: float | None](
+        value: object, name: str, default: T, minimum: float | None = None
+    ) -> float | T:
         """Shared warn-and-default parsing for the numeric knobs.
 
         None/blank means the var is simply unset (default, silently); a

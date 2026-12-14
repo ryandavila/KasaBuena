@@ -25,7 +25,7 @@ import datetime
 import os
 import sqlite3
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -154,7 +154,7 @@ async def restore_backup(doc: BackupDocument) -> BackupDocument:
 
 
 @contextmanager
-def _consistent_snapshot(src: Path) -> Iterator[Path]:
+def _consistent_snapshot(src: Path) -> Generator[Path]:
     """Yield a point-in-time copy of the (possibly WAL-mode, live-written) DB.
 
     Plain ``shutil.copy`` of a WAL database can copy a half-checkpointed state;

@@ -78,9 +78,9 @@ lint: api-lint web-lint
 [group('quality')]
 lint-fix: api-lint-fix web-lint-fix
 
-# Check frontend types (the backend has no configured type checker)
+# Check API and frontend types
 [group('quality')]
-typecheck: web-typecheck
+typecheck: api-typecheck web-typecheck
 
 # Run both unit test suites; browser tests are separate
 [group('quality')]
@@ -110,6 +110,10 @@ api-lint:
 [group('api')]
 api-lint-fix:
     uv run ruff check --fix .
+
+[group('api')]
+api-typecheck:
+    uv run ty check
 
 # Run pytest; accepts extra pytest arguments
 [group('api')]

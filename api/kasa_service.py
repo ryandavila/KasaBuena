@@ -7,7 +7,7 @@ import time
 from colorsys import hsv_to_rgb, rgb_to_hsv
 from datetime import UTC, datetime
 from functools import wraps
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, cast
 
 from kasa import Credentials, Discover, Module
 from kasa import Device as KasaDevice
@@ -506,7 +506,9 @@ class DeviceRegistry:
             if device is not None:
                 await self._accept_scan_device(device, found, skipped)
 
-    def _finish_scan(self, found, skipped, probed, started) -> ScanReport:
+    def _finish_scan(
+        self, found, skipped: dict[str, SkippedHost], probed, started
+    ) -> ScanReport:
         report = ScanReport(
             devices=[serialize_device(d) for d in found],
             skipped=sorted(skipped.values(), key=lambda entry: entry.host),
@@ -809,7 +811,9 @@ class DeviceRegistry:
 
         mac_to_ip = await self._known_host_ips()
         self._cloud_devices = {}
-        for device in cloud_devices:
+        for cloud_device in cloud_devices:
+            # CloudDevice implements the subset of the Kasa API used by the registry.
+            device = cast(KasaDevice, cloud_device)
             if (ip := mac_to_ip.get(device.mac)) is not None:
                 device.host = ip
             # Same stable id as local devices, so one that moves between local and
@@ -847,7 +851,8 @@ class DeviceRegistry:
             if mac := getattr(device, "mac", None):
                 result[_norm_mac(mac)] = host
             # Probed only for its MAC; release the session.
-            await self._safe_disconnect(device)
+            if device is not None:
+                await self._safe_disconnect(device)
 
         await asyncio.gather(*(probe(h) for h in unresolved))
         return result
@@ -1162,7 +1167,11 @@ def serialize_device(
             hsv = tuple(light.hsv)  # type: ignore[assignment]
 
     children = [
-        ChildPlug(id=stable_child_id(child), alias=child.alias, is_on=child.is_on)
+        ChildPlug(
+            id=stable_child_id(child),
+            alias=child.alias or stable_child_id(child),
+            is_on=child.is_on,
+        )
         for child in device.children
     ]
 

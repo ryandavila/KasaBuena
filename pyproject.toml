@@ -36,6 +36,7 @@ dependencies = [
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
+    "ty==1.0.*",
 ]
 
 [project.urls]
@@ -78,6 +79,7 @@ packages = ["api"]
 [dependency-groups]
 dev = [
     "ruff>=0.17.7",
+    "ty==1.0.*",
     "pytest>=9.2.0",
 ]
 
@@ -89,3 +91,6 @@ filterwarnings = [
     # deprecates in favor of httpx2. Third-party, nothing for us to fix.
     "ignore:Using `httpx` with `starlette.testclient` is deprecated",
 ]
+
+[tool.ty.src]
+include = ["api"]

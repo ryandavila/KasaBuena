@@ -38,8 +38,10 @@ and [release and recovery guide](docs/publishing.md).
   checks block automerge.
   [Ordinary PR #4](https://github.com/ryandavila/KasaBuena/actions/runs/49201843262)
   and [release PR #3](https://github.com/ryandavila/KasaBuena/actions/runs/49203801990)
-  both report `check`, `container-smoke` and `e2e`. Verify Renovate PRs and
-  the next release PR opening before enabling protection. See the
+  use the same `check`, `container-smoke` and `e2e` jobs as
+  [Renovate PR #6](https://github.com/ryandavila/KasaBuena/pull/6).
+  [Main rules](https://github.com/ryandavila/KasaBuena/rules/29447896)
+  now require all three from GitHub Actions. See the
   [activation checklist](docs/publishing.md#enabling-main-protection).
 - [x] **2. Scan dependencies and images.** Run Trivy against project dependencies
   and both built platforms before publishing. Document severity thresholds,
@@ -93,6 +95,9 @@ and [release and recovery guide](docs/publishing.md).
 
 - [ ] **11. Track coverage.** Report pytest and Vitest coverage on PRs and
   establish baselines before enforcing regression limits.
+  `just coverage` reports line coverage for all API modules and frontend
+  TypeScript and Svelte sources. Initial local baseline was 93.06% (2936/3155)
+  and 23.49% (411/1750). No minimum is enforced.
 - [ ] **12. Evaluate native ARM64 runners.** Compare runtime, cost and reliability
   with QEMU while preserving the requirement to publish the tested images.
 - [ ] **13. Summarize releases.** Include digests, pull commands, platform

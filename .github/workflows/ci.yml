@@ -39,7 +39,10 @@ jobs:
           PATH="$(go env GOPATH)/bin:$PATH" just ci-lint
 
       - name: Run formatting, lint, typecheck, and tests
-        run: just ci
+        run: just ci-coverage
+
+      - name: Report unit coverage
+        run: python3 scripts/coverage_summary.py >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
     runs-on: ubuntu-latest

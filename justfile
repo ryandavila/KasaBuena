@@ -275,3 +275,13 @@ _browser-test project port:
 ci-lint:
     actionlint
     shellcheck scripts/*.sh
+
+# Collect both unit-test baselines without imposing a minimum
+[group('quality')]
+coverage:
+    uv run python -m pytest --cov=api --cov-report=term --cov-report=json:build/python-coverage.json
+    cd web && bun run test:run --coverage
+    python3 scripts/coverage_summary.py
+
+[private]
+ci-coverage: check-version format-check lint typecheck coverage

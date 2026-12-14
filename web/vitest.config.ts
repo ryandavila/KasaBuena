@@ -16,6 +16,13 @@ export default defineConfig({
 	},
 	test: {
 		environment: 'jsdom',
+		coverage: {
+			provider: 'v8',
+			include: ['src/**/*.{ts,svelte}'],
+			exclude: ['**/*.{test,spec}.ts', '**/*.d.ts'],
+			reporter: ['text-summary', 'json-summary'],
+			reportsDirectory: 'build/coverage'
+		},
 		include: ['src/**/*.{test,spec}.ts']
 	}
 });

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Device } from '$lib/api/types';
-	import { deviceStore } from '$lib/stores/devices.svelte';
-	import { groupStore } from '$lib/stores/groups.svelte';
+	import type { Device } from '#lib/api/types';
+	import { deviceStore } from '#lib/stores/devices.svelte';
+	import { groupStore } from '#lib/stores/groups.svelte';
 	import Icon from './Icon.svelte';
 	import DeviceCard from './DeviceCard.svelte';
 	import Toggle from './Toggle.svelte';

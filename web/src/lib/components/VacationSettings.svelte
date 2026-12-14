@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { deviceStore } from '$lib/stores/devices.svelte';
-	import { groupStore } from '$lib/stores/groups.svelte';
-	import { vacationStore } from '$lib/stores/vacation.svelte';
+	import { deviceStore } from '#lib/stores/devices.svelte';
+	import { groupStore } from '#lib/stores/groups.svelte';
+	import { vacationStore } from '#lib/stores/vacation.svelte';
 	import Icon from './Icon.svelte';
 	import Toggle from './Toggle.svelte';
 

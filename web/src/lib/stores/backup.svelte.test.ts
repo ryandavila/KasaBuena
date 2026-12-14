@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 
 // Mock the API client so the store is tested in isolation (no network), same
 // pattern as groups.svelte.test.ts.
-vi.mock('$lib/api/client', () => {
+vi.mock('#lib/api/client', () => {
 	class ApiError extends Error {
 		constructor(
 			public status: number,
@@ -21,7 +21,7 @@ vi.mock('$lib/api/client', () => {
 	};
 });
 
-import * as client from '$lib/api/client';
+import * as client from '#lib/api/client';
 import { backupStore } from './backup.svelte';
 
 const restoreBackup = client.restoreBackup as Mock;

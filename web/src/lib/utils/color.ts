@@ -1,4 +1,4 @@
-import type { Hsv } from '$lib/api/types';
+import type { Hsv } from '#lib/api/types';
 
 /** HSV (h 0-360, s/v 0-100) → "#rrggbb". Mirrors the backend conversion. */
 export function hsvToHex([h, s, v]: Hsv): string {

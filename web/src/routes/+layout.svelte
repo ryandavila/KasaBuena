@@ -1,11 +1,11 @@
 <script lang="ts">
 	import './layout.css';
 	import { onMount } from 'svelte';
-	import { configStore } from '$lib/stores/config.svelte';
-	import { installClientErrorReporting } from '$lib/client-errors';
-	import favicon from '$lib/assets/favicon.svg';
-	import { theme } from '$lib/stores/theme.svelte';
-	import Toaster from '$lib/components/Toaster.svelte';
+	import { configStore } from '#lib/stores/config.svelte';
+	import { installClientErrorReporting } from '#lib/client-errors';
+	import favicon from '#lib/assets/favicon.svg';
+	import { theme } from '#lib/stores/theme.svelte';
+	import Toaster from '#lib/components/Toaster.svelte';
 
 	theme.init();
 	onMount(() => {

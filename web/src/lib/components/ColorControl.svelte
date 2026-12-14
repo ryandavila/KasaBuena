@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Hsv } from '$lib/api/types';
-	import { hsvToHex } from '$lib/utils/color';
+	import type { Hsv } from '#lib/api/types';
+	import { hsvToHex } from '#lib/utils/color';
 	import Icon from './Icon.svelte';
 
 	let {

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import type { EnergyHistory, EnergySummary, Usage, UsageStat } from '$lib/api/types';
-	import { getUsage, getHistory, getEnergySummary, errorMessage } from '$lib/api/client';
-	import { deviceStore } from '$lib/stores/devices.svelte';
-	import { configStore } from '$lib/stores/config.svelte';
-	import { fmt, fmtMoney } from '$lib/format';
+	import type { EnergyHistory, EnergySummary, Usage, UsageStat } from '#lib/api/types';
+	import { getUsage, getHistory, getEnergySummary, errorMessage } from '#lib/api/client';
+	import { deviceStore } from '#lib/stores/devices.svelte';
+	import { configStore } from '#lib/stores/config.svelte';
+	import { fmt, fmtMoney } from '#lib/format';
 	import Icon from './Icon.svelte';
 	import EnergyChart from './EnergyChart.svelte';
 	import EnergyInsights from './EnergyInsights.svelte';

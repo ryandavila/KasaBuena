@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { getDiagnostics, errorMessage } from '$lib/api/client';
-	import type { Diagnostics } from '$lib/api/types';
-	import { toasts } from '$lib/stores/toasts.svelte';
+	import { getDiagnostics, errorMessage } from '#lib/api/client';
+	import type { Diagnostics } from '#lib/api/types';
+	import { toasts } from '#lib/stores/toasts.svelte';
 	let report = $state<Diagnostics | null>(null);
 	let loading = $state(false);
 	let error = $state('');
@@ -41,13 +41,17 @@
 		<button
 			class="rounded-xl border border-line px-3 py-2 text-sm text-ink"
 			onclick={refresh}
-			disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button
+			disabled={loading}
 		>
+			{loading ? 'Loading…' : 'Refresh'}
+		</button>
 		<button
 			class="rounded-xl border border-line px-3 py-2 text-sm text-ink"
 			onclick={copy}
-			disabled={!report}>Copy report</button
+			disabled={!report}
 		>
+			Copy report
+		</button>
 	</div>
 	{#if error}<p class="text-sm text-muted" role="alert">{error}</p>{/if}
 	{#if report}
@@ -74,40 +78,41 @@
 			<summary class="cursor-pointer">Device health ({report.devices.length})</summary>
 			<div class="overflow-x-auto">
 				<table class="mt-2 w-full text-left text-xs">
-					<thead><tr><th>Host</th><th>Last seen</th><th>Failures</th><th>Last error</th></tr></thead
-					>
-					<tbody
-						>{#each report.devices as device (device.host)}<tr
-								><td class="p-2 font-mono">{device.host}</td><td class="p-2"
-									>{date(device.last_seen)}</td
-								><td class="p-2">{device.consecutive_failures}</td><td class="p-2"
-									>{device.last_error ?? 'None'}{device.error_class
+					<thead>
+						<tr><th>Host</th><th>Last seen</th><th>Failures</th><th>Last error</th></tr>
+					</thead>
+					<tbody>
+						{#each report.devices as device (device.host)}<tr>
+								<td class="p-2 font-mono">{device.host}</td><td class="p-2">
+									{date(device.last_seen)}
+								</td><td class="p-2">{device.consecutive_failures}</td><td class="p-2">
+									{device.last_error ?? 'None'}{device.error_class
 										? ` (${device.error_class})`
-										: ''}</td
-								></tr
-							>{/each}</tbody
-					>
+										: ''}
+								</td>
+							</tr>{/each}
+					</tbody>
 				</table>
 			</div>
 		</details>
 		<details class="mt-3 text-sm text-muted">
-			<summary class="cursor-pointer"
-				>Recent jobs and deliveries ({report.recent_runs.length})</summary
-			>
+			<summary class="cursor-pointer">
+				Recent jobs and deliveries ({report.recent_runs.length})
+			</summary>
 			<div class="overflow-x-auto">
 				<table class="mt-2 w-full text-left text-xs">
 					<thead><tr><th>When</th><th>Job / trigger</th><th>Result</th></tr></thead>
-					<tbody
-						>{#each report.recent_runs as run, i (i)}<tr>
+					<tbody>
+						{#each report.recent_runs as run, i (i)}<tr>
 								<td class="p-2">{date(run.started_at)}</td>
 								<td class="p-2">{run.job} / {run.trigger}<br />{run.target ?? ''}</td>
-								<td class="p-2"
-									>{run.result}{run.status_code ? ` (HTTP ${run.status_code})` : ''} · {run.duration_seconds.toFixed(
+								<td class="p-2">
+									{run.result}{run.status_code ? ` (HTTP ${run.status_code})` : ''} · {run.duration_seconds.toFixed(
 										2
-									)}s<br />{run.error ?? ''}</td
-								>
-							</tr>{/each}</tbody
-					>
+									)}s<br />{run.error ?? ''}
+								</td>
+							</tr>{/each}
+					</tbody>
 				</table>
 			</div>
 		</details>

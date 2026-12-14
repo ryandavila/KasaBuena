@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import type { DeviceType } from '$lib/api/types';
-	import { deviceStore, TYPE_ORDER } from '$lib/stores/devices.svelte';
-	import { groupStore } from '$lib/stores/groups.svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import DeviceCard from '$lib/components/DeviceCard.svelte';
-	import DiscoveryPanel from '$lib/components/DiscoveryPanel.svelte';
-	import EnergyPanel from '$lib/components/EnergyPanel.svelte';
-	import RoomsView from '$lib/components/RoomsView.svelte';
-	import ScenesView from '$lib/components/ScenesView.svelte';
-	import SchedulesView from '$lib/components/SchedulesView.svelte';
-	import VacationSettings from '$lib/components/VacationSettings.svelte';
-	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-	import AlertsBell from '$lib/components/AlertsBell.svelte';
-	import SettingsPanel from '$lib/components/SettingsPanel.svelte';
-	import { vacationStore } from '$lib/stores/vacation.svelte';
+	import type { DeviceType } from '#lib/api/types';
+	import { deviceStore, TYPE_ORDER } from '#lib/stores/devices.svelte';
+	import { groupStore } from '#lib/stores/groups.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import DeviceCard from '#lib/components/DeviceCard.svelte';
+	import DiscoveryPanel from '#lib/components/DiscoveryPanel.svelte';
+	import EnergyPanel from '#lib/components/EnergyPanel.svelte';
+	import RoomsView from '#lib/components/RoomsView.svelte';
+	import ScenesView from '#lib/components/ScenesView.svelte';
+	import SchedulesView from '#lib/components/SchedulesView.svelte';
+	import VacationSettings from '#lib/components/VacationSettings.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import AlertsBell from '#lib/components/AlertsBell.svelte';
+	import SettingsPanel from '#lib/components/SettingsPanel.svelte';
+	import { vacationStore } from '#lib/stores/vacation.svelte';
 
 	type Tab = 'devices' | 'energy' | 'scenes' | 'schedules' | 'vacation' | 'discovery';
 	let tab = $state<Tab>('devices');
@@ -168,8 +168,10 @@
 						<span
 							class="rounded-full px-1.5 text-xs tabular-nums {tab === t.id
 								? 'bg-black/10'
-								: 'bg-raised text-faint'}">{deviceStore.devices.length}</span
+								: 'bg-raised text-faint'}"
 						>
+							{deviceStore.devices.length}
+						</span>
 					{/if}
 				</span>
 			</button>

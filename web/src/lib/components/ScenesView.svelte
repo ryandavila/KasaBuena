@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { deviceStore } from '$lib/stores/devices.svelte';
-	import { sceneStore } from '$lib/stores/scenes.svelte';
+	import { deviceStore } from '#lib/stores/devices.svelte';
+	import { sceneStore } from '#lib/stores/scenes.svelte';
 	import Icon from './Icon.svelte';
 
 	onMount(() => {
@@ -186,9 +186,9 @@
 							/>
 						{:else}
 							<div class="flex items-center gap-2">
-								<span class="truncate font-display text-lg font-semibold text-ink"
-									>{scene.name}</span
-								>
+								<span class="truncate font-display text-lg font-semibold text-ink">
+									{scene.name}
+								</span>
 								<button
 									type="button"
 									onclick={() => startRename(scene.id, scene.name)}

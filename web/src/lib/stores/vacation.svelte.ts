@@ -1,5 +1,5 @@
-import { getVacation, setVacation, errorMessage as message } from '$lib/api/client';
-import type { VacationConfig, VacationStatus } from '$lib/api/types';
+import { getVacation, setVacation, errorMessage as message } from '#lib/api/client';
+import type { VacationConfig, VacationStatus } from '#lib/api/types';
 import { toasts } from './toasts.svelte';
 
 /**

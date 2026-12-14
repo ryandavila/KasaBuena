@@ -1,4 +1,4 @@
-import type { ScanReport } from '$lib/api/types';
+import type { ScanReport } from '#lib/api/types';
 import {
 	listDevices,
 	getState,
@@ -15,8 +15,8 @@ import {
 	renameDevice,
 	renameChild,
 	errorMessage as message
-} from '$lib/api/client';
-import type { Device, DeviceType, PowerResult } from '$lib/api/types';
+} from '#lib/api/client';
+import type { Device, DeviceType, PowerResult } from '#lib/api/types';
 import { toasts } from './toasts.svelte';
 
 /** Display order for the grouped device sections. */

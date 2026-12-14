@@ -5,12 +5,12 @@
 		ScheduleCreate,
 		ScheduleKind,
 		ScheduleUpdate
-	} from '$lib/api/types';
-	import { configStore } from '$lib/stores/config.svelte';
-	import { deviceStore } from '$lib/stores/devices.svelte';
-	import { groupStore } from '$lib/stores/groups.svelte';
-	import { scheduleStore } from '$lib/stores/schedules.svelte';
-	import { sceneStore } from '$lib/stores/scenes.svelte';
+	} from '#lib/api/types';
+	import { configStore } from '#lib/stores/config.svelte';
+	import { deviceStore } from '#lib/stores/devices.svelte';
+	import { groupStore } from '#lib/stores/groups.svelte';
+	import { scheduleStore } from '#lib/stores/schedules.svelte';
+	import { sceneStore } from '#lib/stores/scenes.svelte';
 	import Icon from './Icon.svelte';
 	import Toggle from './Toggle.svelte';
 
@@ -293,9 +293,9 @@
 						/>
 						<div class="min-w-0 grow">
 							<div class="flex items-baseline gap-2">
-								<span class="font-display text-lg font-semibold text-ink tabular-nums"
-									>{triggerHeadline(rule)}</span
-								>
+								<span class="font-display text-lg font-semibold text-ink tabular-nums">
+									{triggerHeadline(rule)}
+								</span>
 								<span
 									class="rounded-full px-2 py-0.5 text-xs font-semibold tracking-wide uppercase {rule.action ===
 									'off'
@@ -377,8 +377,9 @@
 				</label>
 			{:else if fKind === 'once'}
 				<label class="flex flex-col gap-1.5">
-					<span class="text-xs font-medium tracking-wide text-faint uppercase">Date &amp; time</span
-					>
+					<span class="text-xs font-medium tracking-wide text-faint uppercase">
+						Date &amp; time
+					</span>
 					<input
 						type="datetime-local"
 						bind:value={fAt}
@@ -387,9 +388,9 @@
 				</label>
 			{:else}
 				<label class="flex flex-col gap-1.5">
-					<span class="text-xs font-medium tracking-wide text-faint uppercase"
-						>Offset (minutes)</span
-					>
+					<span class="text-xs font-medium tracking-wide text-faint uppercase">
+						Offset (minutes)
+					</span>
 					<input
 						type="number"
 						bind:value={fOffset}

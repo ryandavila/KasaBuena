@@ -5,8 +5,8 @@ import {
 	deleteScene,
 	applyScene,
 	errorMessage as message
-} from '$lib/api/client';
-import type { Scene } from '$lib/api/types';
+} from '#lib/api/client';
+import type { Scene } from '#lib/api/types';
 import { toasts } from './toasts.svelte';
 
 /**

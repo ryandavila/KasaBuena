@@ -6,6 +6,10 @@ over a small REST API and polls for live device state.
 
 Built with Svelte 5 (runes), Tailwind CSS v4, and `@sveltejs/adapter-static`.
 
+SvelteKit 3 uses the TypeScript 6 compiler API for sync. Keep TypeScript 6.0.3
+installed alongside the native 7.0.2 checker until SvelteKit can use a stable
+TypeScript 7.1 or later.
+
 ## Develop
 
 Install dependencies and start the dev server (Vite, port 5173):

@@ -1,16 +1,16 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 
 // Mock the API client so the store is tested in isolation (no network).
-vi.mock('$lib/api/client', () => ({
+vi.mock('#lib/api/client', () => ({
 	errorMessage: (e: unknown, fallback = 'Something went wrong') =>
 		e instanceof Error ? e.message : fallback,
 	getVacation: vi.fn(),
 	setVacation: vi.fn()
 }));
 
-import * as client from '$lib/api/client';
+import * as client from '#lib/api/client';
 import { vacationStore } from './vacation.svelte';
-import type { VacationStatus } from '$lib/api/types';
+import type { VacationStatus } from '#lib/api/types';
 
 const getVacation = client.getVacation as Mock;
 const setVacation = client.setVacation as Mock;

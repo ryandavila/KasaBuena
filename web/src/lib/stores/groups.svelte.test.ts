@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 
 // Mock the API client so the store is tested in isolation (no network).
-vi.mock('$lib/api/client', () => {
+vi.mock('#lib/api/client', () => {
 	class ApiError extends Error {
 		constructor(
 			public status: number,
@@ -23,7 +23,7 @@ vi.mock('$lib/api/client', () => {
 	};
 });
 
-import * as client from '$lib/api/client';
+import * as client from '#lib/api/client';
 import { groupStore } from './groups.svelte';
 
 const updateGroup = client.updateGroup as Mock;

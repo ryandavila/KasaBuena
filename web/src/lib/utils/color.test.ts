@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { Hsv } from '$lib/api/types';
+import type { Hsv } from '#lib/api/types';
 import { hsvToHex, hexToHsv } from './color';
 
 describe('hsvToHex', () => {

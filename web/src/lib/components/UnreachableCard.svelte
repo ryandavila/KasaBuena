@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Device } from '$lib/api/types';
-	import { deviceStore } from '$lib/stores/devices.svelte';
+	import type { Device } from '#lib/api/types';
+	import { deviceStore } from '#lib/stores/devices.svelte';
 	import Icon from './Icon.svelte';
 
 	// A known device that didn't answer discovery. Rendered from its last-known

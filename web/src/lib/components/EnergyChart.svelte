@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { UsageStat } from '$lib/api/types';
+	import type { UsageStat } from '#lib/api/types';
 
 	let {
 		data,

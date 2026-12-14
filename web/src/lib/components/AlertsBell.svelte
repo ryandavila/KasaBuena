@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import type { AlertType } from '$lib/api/types';
-	import { dismissable } from '$lib/actions/dismissable';
-	import { alertStore } from '$lib/stores/alerts.svelte';
-	import { deviceStore } from '$lib/stores/devices.svelte';
+	import type { AlertType } from '#lib/api/types';
+	import { dismissable } from '#lib/actions/dismissable';
+	import { alertStore } from '#lib/stores/alerts.svelte';
+	import { deviceStore } from '#lib/stores/devices.svelte';
 
 	// Local dropdown state. The bell lives in the header; the panel is anchored to
 	// it and closes on an outside click or Escape (the dismissable action).

@@ -1,5 +1,5 @@
-import { getConfig } from '$lib/api/client';
-import type { ServerConfig } from '$lib/api/types';
+import { getConfig } from '#lib/api/client';
+import type { ServerConfig } from '#lib/api/types';
 
 /**
  * Load-once cache of the server's static config (scan subnet, energy rate,

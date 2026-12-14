@@ -31,7 +31,7 @@ import type {
  */
 
 const BASE = '/api';
-import { reportClientError } from '$lib/client-errors';
+import { reportClientError } from '#lib/client-errors';
 
 export class ApiError extends Error {
 	constructor(

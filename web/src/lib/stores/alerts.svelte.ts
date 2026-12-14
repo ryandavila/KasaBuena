@@ -3,8 +3,8 @@ import {
 	getAlertThresholds,
 	setAlertThresholds,
 	errorMessage as message
-} from '$lib/api/client';
-import type { Alert } from '$lib/api/types';
+} from '#lib/api/client';
+import type { Alert } from '#lib/api/types';
 import { toasts } from './toasts.svelte';
 
 // The newest alert id the user has seen, persisted so the unseen badge survives

@@ -4,8 +4,8 @@ import {
 	updateSchedule,
 	deleteSchedule,
 	errorMessage as message
-} from '$lib/api/client';
-import type { Schedule, ScheduleCreate, ScheduleUpdate } from '$lib/api/types';
+} from '#lib/api/client';
+import type { Schedule, ScheduleCreate, ScheduleUpdate } from '#lib/api/types';
 import { toasts } from './toasts.svelte';
 
 /**

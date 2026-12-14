@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { ChildPlug, Device } from '$lib/api/types';
-	import { dismissable } from '$lib/actions/dismissable';
-	import { deviceStore } from '$lib/stores/devices.svelte';
-	import { groupStore } from '$lib/stores/groups.svelte';
-	import { scheduleStore } from '$lib/stores/schedules.svelte';
-	import { toasts } from '$lib/stores/toasts.svelte';
+	import type { ChildPlug, Device } from '#lib/api/types';
+	import { dismissable } from '#lib/actions/dismissable';
+	import { deviceStore } from '#lib/stores/devices.svelte';
+	import { groupStore } from '#lib/stores/groups.svelte';
+	import { scheduleStore } from '#lib/stores/schedules.svelte';
+	import { toasts } from '#lib/stores/toasts.svelte';
 	import Icon from './Icon.svelte';
 	import Toggle from './Toggle.svelte';
 	import BrightnessSlider from './BrightnessSlider.svelte';

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
-	import type { ScanReport } from '$lib/api/types';
-	import { configStore } from '$lib/stores/config.svelte';
-	import { deviceStore } from '$lib/stores/devices.svelte';
-	import { toasts } from '$lib/stores/toasts.svelte';
-	import { errorMessage } from '$lib/api/client';
+	import type { ScanReport } from '#lib/api/types';
+	import { configStore } from '#lib/stores/config.svelte';
+	import { deviceStore } from '#lib/stores/devices.svelte';
+	import { toasts } from '#lib/stores/toasts.svelte';
+	import { errorMessage } from '#lib/api/client';
 	import Icon from './Icon.svelte';
 	import DeviceCard from './DeviceCard.svelte';
 
@@ -159,32 +159,34 @@
 			<p class="mb-4 text-sm text-muted" role="status">{summary}</p>
 			{#if skipped.length}
 				<details class="mb-6 rounded-xl border border-line p-4">
-					<summary class="cursor-pointer text-sm text-ink"
-						>Detected hosts and failures ({skipped.length})</summary
-					>
+					<summary class="cursor-pointer text-sm text-ink">
+						Detected hosts and failures ({skipped.length})
+					</summary>
 					<div class="overflow-x-auto">
 						<table class="mt-3 w-full text-left text-sm text-muted">
 							<thead><tr><th>Host</th><th>Model</th><th>Reason</th></tr></thead>
 							<tbody>
 								{#each skipped as host (host.host)}
-									<tr
-										><td class="p-2 font-mono">{host.host}</td><td class="p-2"
-											>{host.model ?? 'Unknown'}</td
-										><td class="p-2">
+									<tr>
+										<td class="p-2 font-mono">{host.host}</td><td class="p-2">
+											{host.model ?? 'Unknown'}
+										</td><td class="p-2">
 											{host.reason.replaceAll('_', ' ')} — {host.detail}
 											{#if host.encrypt_type === 'TPAP'}
 												<!-- Static help asset, not a SvelteKit route. -->
 												<!-- eslint-disable svelte/no-navigation-without-resolve -->
 												<a
 													class="text-accent-ink underline"
-													href={`${asset('/discovery-help.html')}#tpap`}
+													href={`${asset('discovery-help.html')}#tpap`}
 													target="_blank"
-													rel="noreferrer">About TPAP</a
+													rel="noreferrer"
 												>
+													About TPAP
+												</a>
 												<!-- eslint-enable svelte/no-navigation-without-resolve -->
 											{/if}
-										</td></tr
-									>
+										</td>
+									</tr>
 								{/each}
 							</tbody>
 						</table>

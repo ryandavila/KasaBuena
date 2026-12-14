@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
-import type { Device } from '$lib/api/types';
+import type { Device } from '#lib/api/types';
 
 // Mock the API client so the store is tested in isolation (no network).
-vi.mock('$lib/api/client', () => {
+vi.mock('#lib/api/client', () => {
 	class ApiError extends Error {
 		constructor(
 			public status: number,
@@ -38,7 +38,7 @@ vi.mock('./toasts.svelte', () => ({
 	toasts: { push: (message: string, kind: string) => pushed.push({ message, kind }) }
 }));
 
-import * as client from '$lib/api/client';
+import * as client from '#lib/api/client';
 import { deviceStore } from './devices.svelte';
 
 const discoverDevices = client.discoverDevices as Mock;

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { EnergySample } from '$lib/api/types';
+	import type { EnergySample } from '#lib/api/types';
 
 	let { samples, height = 96 }: { samples: EnergySample[]; height?: number } = $props();
 

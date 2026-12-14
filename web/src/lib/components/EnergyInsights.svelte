@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import type { EnergyInsights } from '$lib/api/types';
-	import { getEnergyInsights } from '$lib/api/client';
-	import { fmt, fmtMoney as fmtMoneyBase } from '$lib/format';
+	import type { EnergyInsights } from '#lib/api/types';
+	import { getEnergyInsights } from '#lib/api/client';
+	import { fmt, fmtMoney as fmtMoneyBase } from '#lib/format';
 	import Icon from './Icon.svelte';
 
 	// Cost display mirrors the parent panel: the flat rate (null hides money) and

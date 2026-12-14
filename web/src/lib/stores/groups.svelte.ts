@@ -6,8 +6,8 @@ import {
 	getFavorites,
 	setFavorites,
 	errorMessage as message
-} from '$lib/api/client';
-import type { Group } from '$lib/api/types';
+} from '#lib/api/client';
+import type { Group } from '#lib/api/types';
 import { toasts } from './toasts.svelte';
 
 /**

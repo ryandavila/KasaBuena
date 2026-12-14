@@ -3,8 +3,8 @@ import {
 	downloadBackupFile,
 	downloadEnergyDb,
 	errorMessage as message
-} from '$lib/api/client';
-import type { BackupDocument } from '$lib/api/types';
+} from '#lib/api/client';
+import type { BackupDocument } from '#lib/api/types';
 import { toasts } from './toasts.svelte';
 
 /**

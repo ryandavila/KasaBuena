@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { dismissable } from '$lib/actions/dismissable';
-	import { backupStore } from '$lib/stores/backup.svelte';
+	import { dismissable } from '#lib/actions/dismissable';
+	import { backupStore } from '#lib/stores/backup.svelte';
 	import Icon from './Icon.svelte';
 	import DiagnosticsPanel from './DiagnosticsPanel.svelte';
 

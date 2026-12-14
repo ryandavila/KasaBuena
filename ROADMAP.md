@@ -67,6 +67,7 @@ and [release and recovery guide](docs/publishing.md).
 - [ ] **10. Share CI setup.** Extract repeated just, uv, Bun, Node and locked
   dependency installation into a composite action. Keep Playwright browser
   setup specific to the end-to-end job.
+  Shared locked setup extracted. Browser installation remains in e2e.
 
 ### Follow-ups
 

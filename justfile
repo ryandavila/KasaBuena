@@ -86,9 +86,24 @@ typecheck: api-typecheck web-typecheck
 [group('quality')]
 test: api-test web-test
 
+# Check the application, lockfile and default image versions
+[group('quality')]
+check-version:
+    uv run --locked python scripts/release_version.py
+
+# Refresh the lockfile and image default from pyproject.toml
+[group('release')]
+sync-version:
+    uv run --no-project python scripts/release_version.py --sync
+
+# Prepare a stable version locally without tagging or publishing
+[group('release')]
+set-version version:
+    uv run --no-project python scripts/release_version.py --set "$1"
+
 # Verify formatting, lint, types, and unit tests without writing source files
 [group('quality')]
-check: format-check lint typecheck test
+check: check-version format-check lint typecheck test
     @echo "All checks passed."
 
 # Apply lint fixes, format, then run all checks

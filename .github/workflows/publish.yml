@@ -28,22 +28,12 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Validate release version
-        env:
-          REF_TYPE: ${{ github.ref_type }}
-          REF_NAME: ${{ github.ref_name }}
         run: |
-          python3 - <<'PYTHON'
-          import os
-          import re
-          import tomllib
-          from pathlib import Path
-
-          version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
-          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
-              raise SystemExit("Publishing requires a stable X.Y.Z application version")
-          if os.environ["REF_TYPE"] == "tag" and os.environ["REF_NAME"] != f"v{version}":
-              raise SystemExit(f"Release tag must match application version: v{version}")
-          PYTHON
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            python3 scripts/release_version.py --tag "$GITHUB_REF_NAME"
+          else
+            python3 scripts/release_version.py
+          fi
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4.4.0

@@ -47,8 +47,15 @@ created outside Actions may need to be linked explicitly.
 
 ## Later releases
 
-Update the application version and lockfile, validate, commit, push, then tag
-that commit as `vX.Y.Z`. Update the default image version in `compose.ghcr.yml`
-and the installation docs for the release. Do not move existing release tags.
+Run `just set-version X.Y.Z` with the intended stable version. This updates
+`pyproject.toml`, the application entry in `uv.lock` and the Compose image
+default. If you already edited `pyproject.toml`, use `just sync-version`.
+The installation instructions link to those files so historical examples
+can keep their original versions.
+
+Run `just check`, commit and push the changes, then tag that commit as
+`vX.Y.Z`. CI checks the files agree and publishing checks the tag too.
+Neither local version command creates a commit, tag or release. Do not
+move existing release tags.
 
 Reference: [GitHub Container registry documentation](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).

@@ -91,6 +91,7 @@ jobs:
           platforms: arm64
       - name: Compare three warm ARM64 smoke tests
         env:
+          LEGACY_BENCHMARK: "1" # The fixed v1.1.1 comparison image predates non-root execution.
           IMAGE: ghcr.io/ryandavila/kasabuena@sha256:96b3cc45e7f6325dc710808f7442a0057a084d1c0e88151a37cdea4eb91e55dc
         run: |
           docker pull --platform linux/arm64 "$IMAGE"

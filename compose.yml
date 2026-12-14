@@ -1,6 +1,12 @@
 services:
   kasabuena:
     build: .
+    user: "${KASABUENA_UID:-1000}:${KASABUENA_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m,mode=1777
     # Default (bridge) networking works everywhere, including Docker Desktop on
     # macOS/Windows. Note: broadcast discovery (UDP) does NOT cross the bridge —
     # use the Discovery tab to add devices by IP if auto-discovery finds nothing.

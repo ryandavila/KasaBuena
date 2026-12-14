@@ -59,6 +59,7 @@ and [release and recovery guide](docs/publishing.md).
 - [ ] **8. Save failure evidence.** Upload Playwright traces from
   `web/build/.playwright`, screenshots and test reports on failure. Verify
   that hidden directories are included and set a short retention period.
+  Forced a local Playwright failure and confirmed trace.zip, PNG and JUnit XML. Hidden files enabled for five-day uploads.
 - [ ] **9. Publish provenance and SBOMs.** Attach build attestations and a
   software bill of materials to the published image. Document how to verify
   them against the digest for each platform.

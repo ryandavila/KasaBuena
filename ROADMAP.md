@@ -46,6 +46,7 @@ and [release and recovery guide](docs/publishing.md).
   Serialized registry writes and tested numeric ordering, backports and exact-tag recovery.
 - [ ] **5. Pin GitHub Actions.** Use full commit SHAs with readable version
   comments. Confirm [Renovate](renovate.json) can propose updates.
+  Resolved action releases through GitHub. Renovate extraction pending.
 
 ### Medium priority
 

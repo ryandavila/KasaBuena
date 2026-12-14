@@ -23,6 +23,7 @@ and [release and recovery guide](docs/publishing.md).
   awaited approval and later failed without running jobs. Verify that opening
   and updating a release PR produces one usable set of checks on the latest
   commit without manual intervention. Preserve CI for human and Renovate PRs.
+  Removed branch dispatch. Configure `RELEASE_PR_TOKEN` before merging, then verify open and synchronize on the next release PR.
 
 ### High priority
 

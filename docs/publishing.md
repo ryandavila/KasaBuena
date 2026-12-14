@@ -11,8 +11,8 @@ the major version.
    runs the shared CI suite. After it passes, Release Please opens or updates
    a PR when there are releasable changes. The starting point is tag `v1.0.0`.
 2. Review the changelog and proposed version. Check that CI passed on the PR's
-   latest commit. The release workflow explicitly dispatches CI on the PR
-   branch because GitHub restricts events created with `GITHUB_TOKEN`.
+   latest commit. Release PRs use the same pull_request CI as human
+   and Renovate PRs. There is no additional branch dispatch.
 3. Merge the PR with its release title and labels intact. After main CI passes,
    Release Please creates the GitHub release and `vX.Y.Z` tag, then dispatches
    [Publish container](../.github/workflows/publish.yml) on that tag.
@@ -23,8 +23,13 @@ the major version.
    `ghcr.io/ryandavila/kasabuena` with tags `X.Y.Z`, `X.Y` and `latest`.
    The GitHub release can appear before the images are available.
 
-The workflows use the repository token. Keep **Allow GitHub Actions to create
-and approve pull requests** enabled in Actions settings. Only the publishing
+Before enabling this workflow, set the Actions secret `RELEASE_PR_TOKEN`
+to a fine-grained bot token restricted to this repository with Contents,
+Issues and Pull requests read/write. Rotate it before expiry. Use a bot
+without main bypass. GitHub requires approval for PR events generated with
+`GITHUB_TOKEN`, so the PR step fails explicitly if the secret is absent.
+Tagging and the publisher dispatch still use `GITHUB_TOKEN` to avoid a
+second tag-triggered publication. Only the publishing
 job needs package write access. The GHCR package must be linked to this
 repository and public for anonymous pulls.
 

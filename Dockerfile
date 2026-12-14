@@ -11,6 +11,9 @@ FROM python:3.15.3-slim
 
 WORKDIR /app
 
+# uv handles all installs. Drop pip and its vendored dependencies.
+RUN python -m pip uninstall -y pip
+
 # Install uv
 COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /bin/uv
 

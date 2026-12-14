@@ -24,14 +24,16 @@ the major version.
    The GitHub release can appear before the images are available.
 
 Before enabling this workflow, set the Actions secret `RELEASE_PR_TOKEN`
-to a fine-grained bot token restricted to this repository with Contents,
-Issues and Pull requests read/write. Rotate it before expiry. Use a bot
-without main bypass. GitHub requires approval for PR events generated with
+to a fine-grained token from the personal repository owner, restricted to
+KasaBuena with Contents, Issues and Pull requests read/write. Rotate it
+before expiry. Release PRs will be authored by the token owner. GitHub
+[limits fine-grained tokens for collaborators](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
+GitHub requires approval for PR events generated with
 `GITHUB_TOKEN`, so the PR step fails explicitly if the secret is absent.
 Tagging and the publisher dispatch still use `GITHUB_TOKEN` to avoid a
-second tag-triggered publication. Only the publishing
-job needs package write access. The GHCR package must be linked to this
-repository and public for anonymous pulls.
+second tag-triggered publication. Only the publishing job needs package
+write access. The GHCR package must be linked to this repository and public
+for anonymous pulls.
 
 ## Validation and recovery
 
@@ -42,7 +44,8 @@ repository and public for anonymous pulls.
   or use `linux/arm64` on a compatible host.
 - If a release exists but the image failed, rerun its failed publishing job.
   If dispatch failed, use the existing tag, for example
-  `gh workflow run publish.yml --ref vX.Y.Z -f publish=true`. The publisher serializes writes across versions.
+  `gh workflow run publish.yml --ref vX.Y.Z -f publish=true`. The publisher
+  serializes writes across versions.
   It verifies and reuses an existing exact tag for the same revision.
   Only the highest stable version advances `latest`, and only the highest
   patch on each line advances `X.Y`. Keep this workflow the sole writer.

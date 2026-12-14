@@ -1,0 +1,26 @@
+# Changelog
+
+## [1.1.0](https://github.com/ryandavila/KasaBuena/compare/v1.0.0...v1.1.0) (2026-12-14)
+
+
+### Features
+
+* **backup:** include vacation settings and recover interrupted restores ([dd0fc07](https://github.com/ryandavila/KasaBuena/commit/dd0fc070db42d0b1e34f050dd8ca3f6327833fdc))
+* **diagnostics:** expose readiness and device health ([196ada7](https://github.com/ryandavila/KasaBuena/commit/196ada797019c1a1dc912c9ea64c8455542818a7))
+* **diagnostics:** retain job and webhook outcomes ([ae4bdff](https://github.com/ryandavila/KasaBuena/commit/ae4bdff5076f067c985def2f6673c079cb3b43ed))
+* **discovery:** expose scan outcomes and unsupported hosts ([e015538](https://github.com/ryandavila/KasaBuena/commit/e015538d7eaffaca00dccd13afbc81d1b369d3ed))
+* **logging:** add structured logs and request correlation ([be13f80](https://github.com/ryandavila/KasaBuena/commit/be13f800aefb37f212b507458b73bdc706e1f2b2))
+* **schedules:** configure the automation timezone and preview upcoming runs ([fe9524b](https://github.com/ryandavila/KasaBuena/commit/fe9524baa63e6a443c87e0eec45f35112f58bd37))
+* upgrade to Python 3.15 ([f06af0a](https://github.com/ryandavila/KasaBuena/commit/f06af0ac110d85e3291a709e693ccb7c1718e942))
+* **web:** correlate API errors and report client failures ([fd2a1b1](https://github.com/ryandavila/KasaBuena/commit/fd2a1b104f0b3900b61e2ccb552928e4b88640b7))
+* **workers:** retry failed background tasks and report their status ([81bdfb0](https://github.com/ryandavila/KasaBuena/commit/81bdfb02b7c9217d8857732cce655a66ab1051df))
+
+
+### Bug Fixes
+
+* **docker:** use installed dependencies at startup ([d313688](https://github.com/ryandavila/KasaBuena/commit/d31368899f0f1fd60d9a8ebb17bbfe11d0883590))
+
+
+### Documentation
+
+* **discovery:** explain compatibility and credential requirements ([8b98d57](https://github.com/ryandavila/KasaBuena/commit/8b98d57db3e5a8c747b8feab358cb08950415aa7))

@@ -159,7 +159,7 @@ def test_loop_survives_a_serialization_failure(fake_registry, monkeypatch):
         b = events._Broadcaster()
         q = b.subscribe()
         await asyncio.sleep(0.08)  # several ticks: one bad frame, then good ones
-        assert not b._task.done()  # the loop is still alive
+        assert b._task is not None and not b._task.done()  # the loop is still alive
         b.unsubscribe(q)
         return _data_frames(q)
 
@@ -175,11 +175,12 @@ def test_subscribe_restarts_a_dead_loop(fake_registry):
         b = events._Broadcaster()
         q1 = b.subscribe()
         dead = b._task
+        assert dead is not None
         dead.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await dead
         q2 = b.subscribe()
-        assert b._task is not dead and not b._task.done()
+        assert b._task is not None and b._task is not dead and not b._task.done()
         await asyncio.sleep(0.05)  # the new loop ticks and serves frames
         b.unsubscribe(q1)
         b.unsubscribe(q2)

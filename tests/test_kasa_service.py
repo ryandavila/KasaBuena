@@ -632,14 +632,17 @@ def test_recovery_flips_unreachable_back_to_reachable(tmp_path, fake_discover):
 
 
 def test_migration_never_crashes_discovery(tmp_path, fake_discover):
-    class BoomStore:
-        def migrate_device_id(self, *_a):
-            raise RuntimeError("store on fire")
+    from unittest.mock import Mock
+
+    groups = GroupStore(tmp_path / "groups.json")
+    history = EnergyHistoryStore(tmp_path / "history.db")
+    groups.migrate_device_id = Mock(side_effect=RuntimeError("store on fire"))
+    history.migrate_device_id = Mock(side_effect=RuntimeError("store on fire"))
 
     fake_discover.broadcast = {
         "10.0.0.5": FakeDevice("10.0.0.5", mac="AA:BB:CC:DD:EE:01")
     }
-    reg = DeviceRegistry(group_store=BoomStore(), history_store=BoomStore())
+    reg = DeviceRegistry(group_store=groups, history_store=history)
 
     asyncio.run(reg.discover_all())  # must not raise despite the failing stores
 

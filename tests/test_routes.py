@@ -101,6 +101,7 @@ def test_devices_endpoint_includes_unreachable_devices(tmp_path, monkeypatch):
     )
     reg._devices = {"10.0.0.1": FakeDevice("10.0.0.1", alias="Live")}
     # A persisted host with no live device and no snapshot -> host-only identity.
+    assert reg._store is not None
     reg._store.save({"10.0.0.1", "10.0.0.9"})
     client = _client_with(reg, monkeypatch)
 
@@ -117,6 +118,7 @@ def test_control_on_unreachable_id_returns_404(tmp_path, monkeypatch):
         HostStore(tmp_path / "hosts.json"),
         snapshot_store=DeviceSnapshotStore(tmp_path / "snap.json"),
     )
+    assert reg._store is not None
     reg._store.save({"10.0.0.9"})  # known but never live: unreachable
     client = _client_with(reg, monkeypatch)
 

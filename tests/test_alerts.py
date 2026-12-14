@@ -2,8 +2,11 @@ import asyncio
 import contextlib
 import sqlite3
 import time
+from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
+import httpx
 import pytest
 from conftest import FakeDevice
 from fastapi import FastAPI
@@ -222,68 +225,47 @@ def test_center_ring_buffer_is_bounded():
     assert [r.message for r in center.recent()] == ["4", "3", "2"]  # oldest evicted
 
 
-# ── Webhook delivery (fake httpx client) ──────────────────────────────────────
+# ── Webhook delivery (in-memory HTTP transport) ───────────────────────────────
 
 
-class _FakeResponse:
-    status_code = 200
-
-    def raise_for_status(self) -> None:
-        pass
-
-
-class _FakeClient:
-    """Minimal stand-in for ``httpx.AsyncClient`` capturing the POST it receives."""
-
-    calls: list[dict] = []
-
-    def __init__(self, *args, **kwargs):
-        pass
-
-    async def __aenter__(self):
-        return self
-
-    async def __aexit__(self, *exc):
-        return False
-
-    async def post(self, url, *, content=None, headers=None):
-        _FakeClient.calls.append({"url": url, "content": content, "headers": headers})
-        return _FakeResponse()
+def _webhook_client(handler: Callable[[httpx.Request], httpx.Response]):
+    return partial(httpx.AsyncClient, transport=httpx.MockTransport(handler))
 
 
 def test_webhook_posts_message_body_and_title_header():
-    _FakeClient.calls = []
-    alert = alerts.alert_center.__class__().emit(
+    calls: list[httpx.Request] = []
+
+    def record(request: httpx.Request):
+        calls.append(request)
+        return httpx.Response(200)
+
+    alert = AlertCenter().emit(
         AlertDraft("power_exceeded", "d1", "Meter is drawing 42 W (over 30 W)"), ts=1
     )
-
-    async def go():
-        ok = await deliver_webhook(
-            "https://ntfy.example/kasa", alert, client_factory=_FakeClient
+    assert asyncio.run(
+        deliver_webhook(
+            "https://ntfy.example/kasa", alert, client_factory=_webhook_client(record)
         )
-        assert ok is True
-
-    asyncio.run(go())
-    assert len(_FakeClient.calls) == 1
-    call = _FakeClient.calls[0]
-    assert call["url"] == "https://ntfy.example/kasa"
-    assert call["content"] == "Meter is drawing 42 W (over 30 W)"
-    assert call["headers"]["Title"] == "Power draw high"
+    )
+    assert len(calls) == 1
+    request = calls[0]
+    assert request.method == "POST"
+    assert str(request.url) == "https://ntfy.example/kasa"
+    assert request.content == b"Meter is drawing 42 W (over 30 W)"
+    assert request.headers["Title"] == "Power draw high"
 
 
 def test_webhook_failure_is_swallowed():
-    class _BoomClient(_FakeClient):
-        async def post(self, url, *, content=None, headers=None):
-            raise RuntimeError("network down")
+    def fail(request):
+        raise RuntimeError("network down")
 
-    alert = alerts.alert_center.__class__().emit(
-        AlertDraft("device_unreachable", "d1", "gone"), ts=1
+    alert = AlertCenter().emit(AlertDraft("device_unreachable", "d1", "gone"), ts=1)
+    assert (
+        asyncio.run(
+            deliver_webhook("https://x", alert, client_factory=_webhook_client(fail))
+        )
+        is False
     )
-
-    async def go():
-        return await deliver_webhook("https://x", alert, client_factory=_BoomClient)
-
-    assert asyncio.run(go()) is False  # reported, never raised
 
 
 # ── Evaluator loop (resilience, cancellation, webhook dispatch) ───────────────
@@ -391,7 +373,7 @@ def test_run_loop_survives_a_failing_cycle():
                 BoomRegistry(),
                 AlertEvaluator(),
                 center,
-                AlertThresholdStore("/nonexistent/alerts.json"),
+                AlertThresholdStore(Path("/nonexistent/alerts.json")),
                 interval=0.005,
                 history=EnergyHistoryStore(Path("/nonexistent/energy.db")),
             )
@@ -449,32 +431,34 @@ def test_put_thresholds_full_replace_and_sanitizes(client):
 
 
 def test_webhook_history_records_http_and_network_failures(monkeypatch):
-    import httpx
-
     from api.run_history import RunHistory
 
     history = RunHistory()
     monkeypatch.setattr(alerts, "run_history", history)
     alert = AlertCenter().emit(AlertDraft("device_unreachable", "d1", "gone"), ts=1)
 
-    class Client(_FakeClient):
-        async def post(self, url, **kwargs):
-            return httpx.Response(503, request=httpx.Request("POST", url))
+    def unavailable(request):
+        return httpx.Response(503)
 
     assert not asyncio.run(
-        deliver_webhook("https://example.test/secret", alert, client_factory=Client)
+        deliver_webhook(
+            "https://example.test/secret",
+            alert,
+            client_factory=_webhook_client(unavailable),
+        )
     )
     run = history.all()[0]
     assert run.status_code == 503
     assert run.result == "error" and run.error == "HTTPStatusError"
     assert "secret" not in run.model_dump_json()
 
-    class Offline(_FakeClient):
-        async def post(self, url, **kwargs):
-            raise httpx.ConnectError("secret connection info")
+    def offline(request):
+        raise httpx.ConnectError("secret connection info")
 
     assert not asyncio.run(
-        deliver_webhook("https://example.test", alert, client_factory=Offline)
+        deliver_webhook(
+            "https://example.test", alert, client_factory=_webhook_client(offline)
+        )
     )
     assert history.all()[0].status_code is None
     assert history.all()[0].error == "ConnectError"

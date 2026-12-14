@@ -175,7 +175,9 @@ def test_restore_round_trips_every_store(client, stores, registry):
 def test_restore_nudges_broadcaster(client, stores, registry):
     doc = client.get("/api/backup").json()
     client.post("/api/backup/restore", json=doc)
-    backup_routes.broadcaster.publish_now.assert_awaited_once()
+    publish = backup_routes.broadcaster.publish_now
+    assert isinstance(publish, AsyncMock)
+    publish.assert_awaited_once()
 
 
 def test_restore_rejects_unknown_backup_version(client):

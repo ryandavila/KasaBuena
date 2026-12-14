@@ -8,9 +8,9 @@ both share one definition.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
-from kasa import Device, Module
+from kasa import Module
 from kasa.exceptions import UnsupportedDeviceError
 
 if TYPE_CHECKING:
@@ -106,7 +106,7 @@ class FakeDevice:
         has_energy: bool = False,
         current_consumption: float = 12.5,
         children: list[FakeChild] | None = None,
-        fail_update: bool = False,
+        fail_update: bool | Exception = False,
         mac: str | None = None,
         renamable: bool = True,
         toggles_on_update: bool = False,
@@ -251,5 +251,4 @@ def seed_registry(registry: DeviceRegistry) -> None:
     """
     from ..kasa_service import stable_device_id
 
-    devices = (cast(Device, fake) for fake in _sample_devices())
-    registry._devices = {stable_device_id(d): d for d in devices}
+    registry._devices = {stable_device_id(d): d for d in _sample_devices()}

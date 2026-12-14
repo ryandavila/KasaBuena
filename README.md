@@ -293,7 +293,7 @@ Unprefixed quality commands cover both apps: `format`, `format-check`, `lint`,
 `lint-fix`, and `test`. Formatting and lint fixes are explicit; `lint` and
 `check` do not modify source files. Use `api-*` or `web-*` for one app, such as
 `just api-test -k discovery`, `just web-test`, or `just web-test-watch`.
-`just typecheck` runs ty 1.0 on `api/` and svelte-check on the frontend.
+`just typecheck` runs ty 1.0 on `api/` and `tests/`, and svelte-check on the frontend.
 
 `just dev 8090` chooses a different API port; `api-dev` and `web-dev` accept
 the same port when run separately. `just run` builds and serves the frontend,

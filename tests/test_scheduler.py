@@ -79,7 +79,9 @@ def test_due_rules_filters_the_list():
 def _sun_local(kind: str, day: datetime.date) -> datetime.datetime:
     """Today's sunrise/sunset for NYC in the machine's local zone, minute-truncated."""
     fn = solar.sunrise if kind == "sunrise" else solar.sunset
-    return fn(day, *NYC).astimezone().replace(second=0, microsecond=0)
+    event = fn(day, *NYC)
+    assert event is not None
+    return event.astimezone().replace(second=0, microsecond=0)
 
 
 @pytest.mark.parametrize("kind", ["sunrise", "sunset"])
@@ -262,16 +264,19 @@ def test_fall_back_repeated_label_fires_once(registry, groups, tmp_path):
 
         asyncio.run(tick(first))
         assert registry.get("10.0.0.1").is_on is True
-        first_fired = store.get_rule(created["id"])["last_fired"]
+        rule = store.get_rule(created["id"])
+        assert rule is not None
+        first_fired = rule["last_fired"]
 
         registry.get("10.0.0.1").is_on = False  # changed since; a re-fire would show
         asyncio.run(tick(repeat))
         assert registry.get("10.0.0.1").is_on is False  # repeat hour: not re-fired
-        assert store.get_rule(created["id"])["last_fired"] == first_fired
+        rule = store.get_rule(created["id"])
+        assert rule is not None
+        assert rule["last_fired"] == first_fired
 
         # An ordinary daily fire (same label, a day later) is not suppressed.
         next_day = repeat + datetime.timedelta(days=1)
-        rule = store.get_rule(created["id"])
         assert scheduler._fired_at_this_label_recently(rule, next_day) is False
 
 
@@ -495,7 +500,9 @@ def test_tick_fires_due_records_and_publishes(registry, groups, tmp_path):
     asyncio.run(go())
 
     assert registry.get("10.0.0.1").is_on is True
-    fired = store.get_rule(created["id"])["last_fired"]
+    rule = store.get_rule(created["id"])
+    assert rule is not None
+    fired = rule["last_fired"]
     assert fired["result"] == "ok"
     assert fired["ts"] == int(MONDAY_1830.timestamp())
     broadcaster.publish_now.assert_awaited_once()
@@ -547,6 +554,7 @@ def test_tick_marks_missed_once_rule(registry, groups, tmp_path):
     asyncio.run(go())
 
     rule = store.get_rule(created["id"])
+    assert rule is not None
     assert rule["enabled"] is False
     assert rule["last_fired"]["result"] == "missed"
     assert registry.get("10.0.0.1").is_on is False  # it did NOT fire late

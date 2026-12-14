@@ -28,6 +28,7 @@ from api.cloud_service import (
 )
 from api.config import Settings
 from api.kasa_service import DeviceRegistry, _build_usage
+from api.testing.fake_devices import FakeDevice
 
 # ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -187,7 +188,8 @@ def test_passthrough_stringifies_request_and_parses_response():
 
 
 def _cloud_device(passthrough: AsyncMock) -> CloudDevice:
-    client = SimpleNamespace(passthrough=passthrough)
+    client = _client()
+    client.passthrough = passthrough
     return CloudDevice(
         client,
         device_id="DEV",
@@ -395,11 +397,11 @@ def test_energy_summary_no_drift_warning_when_clock_current(caplog):
 
 def _list_client(
     entries: list[dict], *, sysinfo: dict | None = None
-) -> SimpleNamespace:
-    return SimpleNamespace(
-        get_device_list=AsyncMock(return_value=entries),
-        passthrough=AsyncMock(return_value=sysinfo or _sysinfo([])),
-    )
+) -> KasaCloudClient:
+    client = _client()
+    client.get_device_list = AsyncMock(return_value=entries)
+    client.passthrough = AsyncMock(return_value=sysinfo or _sysinfo([]))
+    return client
 
 
 def _entry(**over) -> dict:
@@ -442,10 +444,8 @@ def test_discover_skips_macs_already_local():
 
 
 def test_discover_skips_device_whose_initial_read_fails():
-    client = SimpleNamespace(
-        get_device_list=AsyncMock(return_value=[_entry()]),
-        passthrough=AsyncMock(side_effect=RuntimeError("cloud down")),
-    )
+    client = _list_client([_entry()])
+    client.passthrough = AsyncMock(side_effect=RuntimeError("cloud down"))
 
     assert asyncio.run(discover_cloud_devices(client, models=("HS300",))) == []
 
@@ -492,7 +492,9 @@ def test_load_cloud_client_parses_custom_models():
         kasa_cloud_models="HS300, KP303 ,",
     )
 
-    _client_obj, models = load_cloud_client(settings)
+    result = load_cloud_client(settings)
+    assert result is not None
+    _client_obj, models = result
 
     assert models == ("HS300", "KP303")
 
@@ -530,7 +532,7 @@ def test_attach_cloud_merges_into_all_and_get(monkeypatch):
     monkeypatch.setattr(
         kasa_service, "discover_cloud_devices", AsyncMock(return_value=[cloud])
     )
-    reg = DeviceRegistry(cloud_client=SimpleNamespace(), cloud_models=("HS300",))
+    reg = DeviceRegistry(cloud_client=_client(), cloud_models=("HS300",))
 
     attached = asyncio.run(reg.attach_cloud())
 
@@ -548,10 +550,8 @@ def test_attach_cloud_noop_when_disabled():
 def test_attach_cloud_excludes_local_macs(monkeypatch):
     spy = AsyncMock(return_value=[])
     monkeypatch.setattr(kasa_service, "discover_cloud_devices", spy)
-    reg = DeviceRegistry(cloud_client=SimpleNamespace(), cloud_models=("HS300",))
-    reg._devices = {
-        "10.0.0.1": SimpleNamespace(host="10.0.0.1", mac="AA:BB:CC:DD:EE:01")
-    }
+    reg = DeviceRegistry(cloud_client=_client(), cloud_models=("HS300",))
+    reg._devices = {"10.0.0.1": FakeDevice(host="10.0.0.1", mac="AA:BB:CC:DD:EE:01")}
 
     asyncio.run(reg.attach_cloud())
 
@@ -568,9 +568,10 @@ def test_get_usage_branches_to_cloud_energy_summary():
         "daily_raw": {5: 0.1, 6: 0.2},
         "monthly_raw": {3: 4.0},
     }
-    reg._cloud_devices = {
-        "h": SimpleNamespace(host="h", energy_summary=AsyncMock(return_value=summary))
-    }
+    device = _cloud_device(AsyncMock())
+    device.host = "h"
+    device.energy_summary = AsyncMock(return_value=summary)
+    reg._cloud_devices = {"h": device}
 
     usage = asyncio.run(reg.get_usage("h"))
 
@@ -585,9 +586,10 @@ def test_get_usage_branches_to_cloud_energy_summary():
 def test_read_energy_snapshot_cloud_uses_scalar_read():
     reg = DeviceRegistry()
     scalars = {"current_power_w": 10.0, "today_kwh": 0.2}
-    reg._cloud_devices = {
-        "h": SimpleNamespace(host="h", energy_scalars=AsyncMock(return_value=scalars))
-    }
+    device = _cloud_device(AsyncMock())
+    device.host = "h"
+    device.energy_scalars = AsyncMock(return_value=scalars)
+    reg._cloud_devices = {"h": device}
 
     snapshot = asyncio.run(reg.read_energy_snapshot("h"))
 

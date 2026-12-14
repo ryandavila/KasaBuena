@@ -36,7 +36,7 @@ def _config(**over) -> VacationConfig:
         "min_interval_minutes": 10,
         "max_interval_minutes": 20,
     }
-    return VacationConfig(**{**base, **over})
+    return VacationConfig.model_validate({**base, **over})
 
 
 class _StaticStore:
@@ -175,7 +175,9 @@ def test_unset_start_uses_sunset_with_location():
     NYC = (40.7128, -74.0060)
     cfg = _config(start_time=None)
     start = vacation._window_start(cfg, JAN1, NYC)
-    expected = solar.sunset(JAN1, *NYC).astimezone().replace(second=0, microsecond=0)
+    sunset = solar.sunset(JAN1, *NYC)
+    assert sunset is not None
+    expected = sunset.astimezone().replace(second=0, microsecond=0)
     assert start == expected
 
 

@@ -4,14 +4,15 @@ import asyncio
 import ipaddress
 import logging
 import time
+from collections.abc import Mapping, Sequence
 from colorsys import hsv_to_rgb, rgb_to_hsv
 from datetime import UTC, datetime
 from functools import wraps
-from typing import Any, NamedTuple, cast
+from typing import Any, NamedTuple, Protocol
 
 from kasa import Credentials, Discover, Module
-from kasa import Device as KasaDevice
 from kasa.exceptions import AuthenticationError, UnsupportedDeviceError
+from kasa.modulemapping import ModuleName
 
 from .cloud_service import (
     KasaCloudClient,
@@ -53,6 +54,36 @@ _MONTHS = (
     "Nov",
     "Dec",
 )
+
+
+class _DeviceType(Protocol):
+    @property
+    def name(self) -> str: ...
+
+
+class _Outlet(Protocol):
+    @property
+    def alias(self) -> str | None: ...
+    @property
+    def is_on(self) -> bool: ...
+    async def turn_on(self) -> object: ...
+    async def turn_off(self) -> object: ...
+
+
+class KasaDevice(_Outlet, Protocol):
+    """Device operations shared by LAN devices, cloud adapters and test fakes."""
+
+    @property
+    def host(self) -> str: ...
+    @property
+    def model(self) -> str: ...
+    @property
+    def device_type(self) -> _DeviceType: ...
+    @property
+    def modules(self) -> Mapping[str | ModuleName[Module], Any]: ...
+    @property
+    def children(self) -> Sequence[_Outlet]: ...
+    async def update(self) -> None: ...
 
 
 def hex_to_hsv(hex_color: str) -> Hsv:
@@ -811,9 +842,7 @@ class DeviceRegistry:
 
         mac_to_ip = await self._known_host_ips()
         self._cloud_devices = {}
-        for cloud_device in cloud_devices:
-            # CloudDevice implements the subset of the Kasa API used by the registry.
-            device = cast(KasaDevice, cloud_device)
+        for device in cloud_devices:
             if (ip := mac_to_ip.get(device.mac)) is not None:
                 device.host = ip
             # Same stable id as local devices, so one that moves between local and

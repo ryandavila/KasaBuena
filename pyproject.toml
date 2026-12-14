@@ -93,4 +93,4 @@ filterwarnings = [
 ]
 
 [tool.ty.src]
-include = ["api"]
+include = ["api", "tests"]

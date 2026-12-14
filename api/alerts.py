@@ -23,7 +23,7 @@ import asyncio
 import time
 import uuid
 from collections import deque
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from typing import NamedTuple
 
@@ -174,7 +174,7 @@ class AlertThresholdStore(JsonDocumentStore):
     @staticmethod
     def _sanitize(raw: object) -> dict[str, float]:
         """Coerce a loaded/submitted mapping to ``{device_id: positive watts}``."""
-        if not isinstance(raw, dict):
+        if not isinstance(raw, Mapping):
             return {}
         clean: dict[str, float] = {}
         for device_id, watts in raw.items():
@@ -197,7 +197,7 @@ class AlertThresholdStore(JsonDocumentStore):
     def get_all(self) -> dict[str, float]:
         return self._read()
 
-    def set_all(self, thresholds: dict[str, float]) -> dict[str, float]:
+    def set_all(self, thresholds: Mapping[str, float | str]) -> dict[str, float]:
         """Replace the whole mapping; returns the sanitized, persisted version."""
         clean = self._sanitize(thresholds)
         self._write({"thresholds": clean})

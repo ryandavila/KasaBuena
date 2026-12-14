@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.1.1](https://github.com/ryandavila/KasaBuena/compare/v1.1.0...v1.1.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **ci:** trigger release PR checks once with a dedicated PR identity ([f5ef9b4](https://github.com/ryandavila/KasaBuena/commit/f5ef9b4d5b71a079da505a9739711450c72914b2))
+* **docker:** remove pip and its vulnerable vendored dependencies ([19f1da0](https://github.com/ryandavila/KasaBuena/commit/19f1da08eae8a2b2d7ee03adfe88941baaef8e4a))
+* **docker:** serialize releases and advance only eligible aliases ([5ec1960](https://github.com/ryandavila/KasaBuena/commit/5ec1960a5507fb1c70358baefd3237eecbe70d2b))
+
+
+### Documentation
+
+* add CI/CD roadmap and verification checklist ([4b265b9](https://github.com/ryandavila/KasaBuena/commit/4b265b96450e4def218b1e215154abf004b0dc13))
+* **ci:** define main protection verification gates ([3fd334d](https://github.com/ryandavila/KasaBuena/commit/3fd334d95c668177def46e439829d98bd53af893))
+* **ci:** record PR check names and verified cancellation ([e1f931f](https://github.com/ryandavila/KasaBuena/commit/e1f931f311322d698c277a5021b27ea771d50a73))
+* **ci:** record verification results and remaining live checks ([2455774](https://github.com/ryandavila/KasaBuena/commit/2455774f5b9cfaa69abb6e182dc8934443d63a1d))
+* **release:** clarify personal repository token ownership ([6429a8e](https://github.com/ryandavila/KasaBuena/commit/6429a8e8d9a58eaa35c49e9c1e66aa9d03dc4165))
+* **release:** walk through scoped release PR token setup ([4b8b082](https://github.com/ryandavila/KasaBuena/commit/4b8b0821d2531c673a62827aad3e9212fc58864f))
+
 ## [1.1.0](https://github.com/ryandavila/KasaBuena/compare/v1.0.0...v1.1.0) (2026-12-14)
 
 

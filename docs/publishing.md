@@ -71,3 +71,12 @@ job names on main, without the reusable workflow's `ci /` prefix. Require
 a PR, select the owner's agreed bypass policy and keep Renovate outside
 the bypass list. On a disposable PR with a failing check confirm GitHub
 reports BLOCKED and automerge cannot complete. Close it without merging.
+
+## Release scans
+
+Trivy gates dry runs and publication on fixable HIGH and CRITICAL
+vulnerabilities in repository dependencies (including development tools)
+and each locally exported image. Scanner errors block publication. Unfixed
+findings are deferred until a fix exists. Any exception in `.trivyignore`
+must have a review comment with owner and reason, and an `exp:YYYY-MM-DD`
+expiry on the CVE line within 30 days. Renew only after review.

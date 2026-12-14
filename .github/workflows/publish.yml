@@ -93,6 +93,13 @@ jobs:
       - name: Smoke test Linux ARM64
         run: bash scripts/container-smoke.sh kasabuena:smoke linux/arm64
 
+      - uses: aquasecurity/setup-trivy@v0.3.1
+        with:
+          version: v0.77.0
+
+      - name: Scan dependencies and both tested images
+        run: bash scripts/scan-release.sh
+
       - name: Log in to GHCR
         if: steps.version.outputs.publish == 'true'
         uses: docker/login-action@v4.8.0

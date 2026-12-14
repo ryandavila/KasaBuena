@@ -35,6 +35,7 @@ and [release and recovery guide](docs/publishing.md).
 - [ ] **2. Scan dependencies and images.** Run Trivy against project dependencies
   and both built platforms before publishing. Document severity thresholds,
   handling of unfixed findings and expiry dates for exceptions.
+  Added Trivy gates to the publisher. Awaiting dry run.
 - [ ] **3. Verify GHCR after publishing.** Check the version tag and applicable
   aliases against the expected digest. Verify both platforms, version and
   source revision. Fail visibly on missing or mismatched images.

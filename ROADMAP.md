@@ -97,7 +97,7 @@ and [release and recovery guide](docs/publishing.md).
   establish baselines before enforcing regression limits.
   `just coverage` reports line coverage for all API modules and frontend
   TypeScript and Svelte sources. Initial local baseline was 93.06% (2936/3155)
-  and 23.49% (411/1750). No minimum is enforced.
+  and 22.39% (411/1836). No minimum is enforced.
 - [ ] **12. Evaluate native ARM64 runners.** Compare runtime, cost and reliability
   with QEMU while preserving the requirement to publish the tested images.
 - [ ] **13. Summarize releases.** Include digests, pull commands, platform

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 api = json.loads(Path("build/python-coverage.json").read_text())["totals"]
-web = json.loads(Path("web/build/coverage/coverage-summary.json").read_text())
+web = json.loads(Path("build/coverage/coverage-summary.json").read_text())
 print("### Unit test line coverage\n")
 print("| Suite | Covered | Total | Coverage |")
 print("| --- | ---: | ---: | ---: |")

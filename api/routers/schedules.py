@@ -4,16 +4,30 @@ from fastapi import APIRouter, HTTPException
 from pydantic import ValidationError
 
 from ..config import get_settings
+from ..local_time import local_now, wall_time
 from ..schedule_store import schedules
-from ..schemas import Schedule, ScheduleCreate, ScheduleUpdate
+from ..scheduler import next_run
+from ..schemas import Schedule, ScheduleCreate, SchedulePreview, ScheduleUpdate
 from ._helpers import _validated_rows
 
 router = APIRouter(prefix="/api")
 
 
-@router.get("/schedules", response_model=list[Schedule])
-async def list_schedules() -> list[Schedule]:
-    return _validated_rows(schedules.list_rules(), Schedule, "schedule")
+def _preview(rule: Schedule) -> SchedulePreview:
+    data = rule.model_dump()
+    try:
+        upcoming = next_run(data, local_now(), location=get_settings().location)
+    except OverflowError, ValueError:
+        upcoming = None
+    return SchedulePreview(**data, next_run=upcoming)
+
+
+@router.get("/schedules", response_model=list[SchedulePreview])
+async def list_schedules() -> list[SchedulePreview]:
+    return [
+        _preview(rule)
+        for rule in _validated_rows(schedules.list_rules(), Schedule, "schedule")
+    ]
 
 
 def _reject_unfireable_rule(kind: str, at: str | None) -> None:
@@ -34,25 +48,30 @@ def _reject_unfireable_rule(kind: str, at: str | None) -> None:
         # ``at`` is schema-validated as a naive local datetime; compare at
         # minute granularity so "this minute" still counts as future.
         target = datetime.datetime.fromisoformat(at)
-        if target < datetime.datetime.now().replace(second=0, microsecond=0):
+        if wall_time(target).replace(tzinfo=None) != target:
+            raise HTTPException(
+                status_code=422,
+                detail="That local time does not exist due to a clock change.",
+            )
+        if target < local_now().replace(tzinfo=None, second=0, microsecond=0):
             raise HTTPException(
                 status_code=422,
                 detail=f"'at' is in the past: {at}",
             )
 
 
-@router.post("/schedules", response_model=Schedule, status_code=201)
-async def create_schedule(req: ScheduleCreate) -> Schedule:
+@router.post("/schedules", response_model=SchedulePreview, status_code=201)
+async def create_schedule(req: ScheduleCreate) -> SchedulePreview:
     # ``req`` is pydantic-validated for shape; additionally reject a rule that
     # could never fire, with a clear message rather than persisting it.
     _reject_unfireable_rule(req.kind, req.at)
     # The store stamps id and null ``last_fired``. The scheduler picks it up on
     # its next minute tick — no restart needed.
-    return Schedule(**schedules.create_rule(req.model_dump()))
+    return _preview(Schedule(**schedules.create_rule(req.model_dump())))
 
 
-@router.patch("/schedules/{schedule_id}", response_model=Schedule)
-async def update_schedule(schedule_id: str, req: ScheduleUpdate) -> Schedule:
+@router.patch("/schedules/{schedule_id}", response_model=SchedulePreview)
+async def update_schedule(schedule_id: str, req: ScheduleUpdate) -> SchedulePreview:
     # exclude_unset => true partial update: only sent fields are written, so an
     # enable/disable toggle leaves time/days/target untouched.
     existing = schedules.get_rule(schedule_id)
@@ -74,7 +93,7 @@ async def update_schedule(schedule_id: str, req: ScheduleUpdate) -> Schedule:
     updated = schedules.update_rule(schedule_id, fields)
     if updated is None:
         raise HTTPException(status_code=404, detail=f"Unknown schedule: {schedule_id}")
-    return Schedule(**updated)
+    return _preview(Schedule(**updated))
 
 
 @router.delete("/schedules/{schedule_id}", status_code=204)

@@ -17,6 +17,7 @@ repo-root ``.env`` can't leak in.
 
 from pathlib import Path
 from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -68,6 +69,21 @@ class Settings(BaseSettings):
     tplink_password: str | None = None
 
     # ── Networking / server ──────────────────────────────────────────────────
+    kasa_timezone: str | None = None
+
+    @field_validator("kasa_timezone")
+    @classmethod
+    def _timezone(cls, value: str | None) -> str | None:
+        if not value:
+            return None
+        try:
+            ZoneInfo(value)
+        except (ValueError, ZoneInfoNotFoundError) as exc:
+            raise ValueError(
+                "KASA_TIMEZONE must be an IANA timezone such as America/New_York"
+            ) from exc
+        return value
+
     kasa_host: str = "127.0.0.1"
     kasa_port: int = _DEFAULT_PORT
     # Optional CIDR swept by unicast on startup, for devices on a separate VLAN

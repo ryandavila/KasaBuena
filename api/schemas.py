@@ -195,6 +195,7 @@ class ClientErrorReport(BaseModel):
 class ServerConfig(BaseModel):
     """Server-side configuration the frontend needs to render correctly."""
 
+    timezone: str | None = None
     client_errors_enabled: bool = False
     scan_subnet: str | None = Field(
         default=None,
@@ -447,6 +448,12 @@ class Schedule(ScheduleCreate):
     id: str
     # Server-written; null until first fired. Optional so older files load.
     last_fired: LastFired | None = None
+
+
+class SchedulePreview(Schedule):
+    """Computed on reads, never written to the schedule file or backup."""
+
+    next_run: datetime.datetime | None
 
 
 class ScheduleUpdate(BaseModel):

@@ -42,6 +42,7 @@ import random
 
 from . import solar
 from .kasa_service import DeviceRegistry, set_power_many
+from .local_time import local_now, local_time, wall_time
 from .logging_config import get_logger
 from .run_history import run_history
 from .schemas import VacationConfig
@@ -68,11 +69,6 @@ _MANUAL_COOLDOWN_MINUTES = 10
 _TICK_SECONDS = 30.0
 
 
-def _local_now() -> datetime.datetime:
-    """Current time as a timezone-aware local datetime (see scheduler._local_now)."""
-    return datetime.datetime.now().astimezone()
-
-
 def _window_start(
     config: VacationConfig, day: datetime.date, location: Location
 ) -> datetime.datetime:
@@ -89,7 +85,7 @@ def _window_start(
         event = solar.sunset(day, *location)
         if event is not None:
             # solar returns UTC; the window is reasoned about in local time.
-            return event.astimezone().replace(second=0, microsecond=0)
+            return local_time(event).replace(second=0, microsecond=0)
     return _combine_local(day, _DEFAULT_START)
 
 
@@ -105,7 +101,7 @@ def _combine_local(day: datetime.date, when: datetime.time) -> datetime.datetime
     instant, so the boundary stays correct across DST like the scheduler's
     minute cursor does.
     """
-    return datetime.datetime.combine(day, when).astimezone()
+    return wall_time(datetime.datetime.combine(day, when))
 
 
 def _current_window(
@@ -178,7 +174,7 @@ class VacationEngine:
         broadcaster,
         *,
         location: Location = None,
-        now_fn=_local_now,
+        now_fn=local_now,
         rng: random.Random | None = None,
     ) -> None:
         self._store = store

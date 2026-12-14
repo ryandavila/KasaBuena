@@ -8,6 +8,7 @@ import { test, expect } from '@playwright/test';
 test('creates a fixed-time schedule, edits it, disables it, and deletes it', async ({ page }) => {
 	await page.goto('/');
 	await page.getByRole('button', { name: 'Schedules' }).click();
+	await expect(page.getByText(/America\/New_York/).first()).toBeVisible();
 
 	// 1. Create: fixed time 03:17, turning on "Reading Bulb", every day. An
 	//    unusual time (not a "round" default) so the row is unambiguous to find.
@@ -25,6 +26,7 @@ test('creates a fixed-time schedule, edits it, disables it, and deletes it', asy
 	// div, which doesn't contain the row's other controls/labels).
 	const row = page.locator('div.rounded-card', { hasText: '03:17' });
 	await expect(row).toBeVisible();
+	await expect(row.getByText(/Next run/)).toContainText('03:17');
 	await expect(row.getByText('Reading Bulb')).toBeVisible();
 
 	// 2. Edit: change the time to 04:22. The composer re-opens pre-filled, so
@@ -43,6 +45,7 @@ test('creates a fixed-time schedule, edits it, disables it, and deletes it', asy
 	await expect(enableToggle).toBeChecked();
 	await enableToggle.click();
 	await expect(enableToggle).not.toBeChecked();
+	await expect(editedRow.getByText(/Next run/)).toHaveCount(0);
 
 	// 4. Delete: the row disappears entirely.
 	await editedRow.getByRole('button', { name: 'Delete schedule' }).click();

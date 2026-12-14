@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { configStore } from '#lib/stores/config.svelte';
 	import { deviceStore } from '#lib/stores/devices.svelte';
 	import { groupStore } from '#lib/stores/groups.svelte';
 	import { vacationStore } from '#lib/stores/vacation.svelte';
@@ -77,7 +78,11 @@
 	}
 
 	function nextSwitchLabel(ts: number): string {
-		return new Date(ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+		return new Date(ts * 1000).toLocaleTimeString([], {
+			timeZone: configStore.config?.timezone ?? undefined,
+			hour: '2-digit',
+			minute: '2-digit'
+		});
 	}
 </script>
 
@@ -96,6 +101,7 @@
 			</span>
 			<div>
 				<p class="font-display text-base font-semibold text-ink">Vacation mode</p>
+				<p class="text-xs text-faint">{configStore.config?.timezone ?? 'Server local time'}</p>
 				<p class="text-sm text-muted">
 					{#if vacationStore.active && vacationStore.status.next_switch_ts}
 						Active — next switch around {nextSwitchLabel(vacationStore.status.next_switch_ts)}

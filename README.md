@@ -152,6 +152,7 @@ compatible. The log path stays `logs/kasa_nice.log` as well.
 | `KASA_ENERGY_RATE` / `KASA_ENERGY_CURRENCY` | _(unset)_ / `$` | Flat price per kWh (and symbol) for cost estimates — see below |
 | `KASA_ENERGY_SAMPLE_INTERVAL` | `300` | Seconds between energy-history samples (min `10`) |
 | `KASA_ALERT_INTERVAL` / `KASA_ALERT_WEBHOOK_URL` | `60` / _(unset)_ | Alert evaluation cadence and optional [ntfy](https://ntfy.sh)-compatible webhook |
+| `KASA_TIMEZONE` | Server local time | IANA timezone for schedules, sleep timers and vacation mode, e.g. `America/New_York` |
 | `KASA_LATITUDE` / `KASA_LONGITUDE` | _(unset)_ | Location (decimal degrees) for sunrise/sunset schedules |
 
 Put credentials in a `.env` at the repo root (copy `.env.example`); the server
@@ -225,9 +226,21 @@ check, not a verdict.
 Rules fire at a **fixed time**, at **sunrise/sunset** with an offset (requires
 `KASA_LATITUDE`/`KASA_LONGITUDE`), or **once** at a date & time; each switches a
 device or room on/off or applies a scene. Rules run server-side once a minute
-against the server's local time, so they fire with no browser open and tolerate
+in the configured timezone, so they fire with no browser open and tolerate
 unreachable devices when fanning out across a room. Device cards also carry a
 **"turn off in N minutes"** sleep timer, which posts a one-shot rule.
+
+The Schedules tab shows the next run for each enabled rule. Set
+`KASA_TIMEZONE=America/New_York` in `.env` (substitute your home timezone)
+and restart the server or recreate the container. Without it, automations
+use the server's local clock, typically UTC in Docker. Set an explicit zone
+when the browser and server are in different timezones. Existing wall-clock
+rules keep their displayed times when the zone changes.
+
+The scheduler skips nonexistent clock times during the spring transition.
+It rejects new one-time rules inside that gap and avoids repeating a rule
+during the autumn clock change. Solar schedules use the weekday of the
+solar event even when an offset crosses midnight.
 
 ### Scenes
 

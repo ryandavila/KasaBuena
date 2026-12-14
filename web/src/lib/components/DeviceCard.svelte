@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { configStore } from '#lib/stores/config.svelte';
+	import { automationTime } from '#lib/utils/automationTime';
 	import type { ChildPlug, Device } from '#lib/api/types';
 	import { dismissable } from '#lib/actions/dismissable';
 	import { deviceStore } from '#lib/stores/devices.svelte';
@@ -76,18 +78,12 @@
 	const TIMER_PRESETS = [15, 30, 60] as const;
 	let timerOpen = $state(false);
 
-	/** Local 'YYYY-MM-DDTHH:MM' this many minutes from now (what the 'once' kind wants). */
-	function inMinutes(mins: number): string {
-		const d = new Date(Date.now() + mins * 60_000);
-		const pad = (n: number) => String(n).padStart(2, '0');
-		return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-	}
-
 	async function scheduleOff(mins: number) {
 		timerOpen = false;
+		await configStore.load();
 		const created = await scheduleStore.create({
 			kind: 'once',
-			at: inMinutes(mins),
+			at: automationTime(new Date(Date.now() + mins * 60_000), configStore.config?.timezone),
 			action: 'off',
 			target: { type: 'device', id: device.id }
 		});

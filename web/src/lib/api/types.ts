@@ -64,6 +64,7 @@ export interface ServerStatus {
 
 /** Server-side configuration the UI needs (e.g. the default subnet to sweep). */
 export interface ServerConfig {
+	timezone?: string | null;
 	client_errors_enabled?: boolean;
 	/** CIDR the server sweeps by unicast, or null if unconfigured. */
 	scan_subnet: string | null;
@@ -163,6 +164,7 @@ export interface LastFired {
  * the kind/action — so an old fixed-time rule still matches this type.
  */
 export interface Schedule {
+	next_run?: string | null;
 	id: string;
 	kind: ScheduleKind;
 	enabled: boolean;

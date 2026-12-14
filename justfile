@@ -228,7 +228,7 @@ _browser-test project port:
     # Fake devices must never write to the real runtime state in data/.
     tmpdata="$(mktemp -d)"
     # Short intervals keep the energy/alert integration tests fast.
-    KASA_FAKE_DEVICES=1 KASA_HOST=127.0.0.1 KASA_PORT="$port" \
+    KASA_FAKE_DEVICES=1 KASA_TIMEZONE=America/New_York KASA_HOST=127.0.0.1 KASA_PORT="$port" \
         KASA_ENERGY_SAMPLE_INTERVAL=10 KASA_ALERT_INTERVAL=10 \
         KASA_STATE_FILE="$tmpdata/known_devices.json" \
         KASA_SNAPSHOT_FILE="$tmpdata/device_snapshots.json" \

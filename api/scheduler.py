@@ -24,6 +24,7 @@ import datetime
 
 from . import solar
 from .kasa_service import set_power_many
+from .local_time import local_now, local_time, wall_time
 from .logging_config import get_logger
 from .run_history import run_history
 from .scene_service import SceneNotFoundError, apply_scene
@@ -46,15 +47,6 @@ Location = tuple[float, float] | None
 # Guards the one-time warning that sunrise/sunset rules can't fire without a
 # location; flipped true after the first warn so the log isn't spammed each tick.
 _warned_no_location = False
-
-
-def _local_now() -> datetime.datetime:
-    """Current time as a timezone-aware datetime in the server's local zone.
-
-    Schedules are wall-clock, so evaluation uses local time and stays correct
-    across DST shifts (which ``astimezone`` with the system zone handles).
-    """
-    return datetime.datetime.now().astimezone()
 
 
 def _sun_event_date(
@@ -172,9 +164,7 @@ def minutes_to_evaluate(
     # renders as a nonexistent (or wrong-hour) local time — firing a 02:00 rule
     # on spring-forward and skipping the real 03:00. Equality is unaffected
     # (aware datetimes compare as instants), only the label changes.
-    return [
-        (last + datetime.timedelta(minutes=i)).astimezone() for i in range(1, gap + 1)
-    ]
+    return [local_time(last + datetime.timedelta(minutes=i)) for i in range(1, gap + 1)]
 
 
 def _fired_at_this_label_recently(rule: dict, minute: datetime.datetime) -> bool:
@@ -191,10 +181,62 @@ def _fired_at_this_label_recently(rule: dict, minute: datetime.datetime) -> bool
     if not last:
         return False
     delta = minute.timestamp() - last
-    if not (0 < delta <= 2 * 3600):
+    if not (0 <= delta <= 2 * 3600):
         return False
-    fired_label = datetime.datetime.fromtimestamp(last).astimezone().strftime("%H:%M")
+    fired_label = local_time(
+        datetime.datetime.fromtimestamp(last, datetime.UTC)
+    ).strftime("%H:%M")
     return fired_label == minute.strftime("%H:%M")
+
+
+def next_run(
+    rule: dict, now: datetime.datetime, *, location: Location = None
+) -> datetime.datetime | None:
+    """Find the next eligible minute without polling every minute of the week."""
+    if not rule.get("enabled"):
+        return None
+    kind = rule["kind"]
+    if kind in ("sunrise", "sunset"):
+        if location is None:
+            return None
+        fn = solar.sunrise if kind == "sunrise" else solar.sunset
+        offset = datetime.timedelta(minutes=rule.get("offset_minutes", 0))
+        # Start from the solar event's date, even if the offset crosses midnight.
+        start = (now.astimezone(datetime.UTC) - offset).date()
+        for delta in range(-2, 368):
+            day = start + datetime.timedelta(days=delta)
+            if day.weekday() not in rule["days"]:
+                continue
+            event = fn(day, *location)
+            if event is not None:
+                candidate = local_time(event.replace(second=0, microsecond=0) + offset)
+                if candidate > now and not _fired_at_this_label_recently(
+                    rule, candidate
+                ):
+                    return candidate
+        return None
+
+    if kind == "once":
+        labels = [
+            datetime.datetime.fromisoformat(rule["at"]).replace(second=0, microsecond=0)
+        ]
+    else:
+        trigger = datetime.time.fromisoformat(rule["time"])
+        # A spring-forward gap can skip a weekly occurrence.
+        labels = [
+            datetime.datetime.combine(day, trigger)
+            for delta in range(15)
+            if (day := now.date() + datetime.timedelta(days=delta)).weekday()
+            in rule["days"]
+        ]
+    for label in labels:
+        for fold in (0, 1):
+            candidate = wall_time(label.replace(fold=fold))
+            if candidate.replace(tzinfo=None) != label or candidate <= now:
+                continue
+            if not _fired_at_this_label_recently(rule, candidate):
+                return candidate
+    return None
 
 
 def _missed_once_rules(rules: list[dict], minute: datetime.datetime) -> list[dict]:
@@ -369,7 +411,7 @@ async def run_scheduler(
     broadcaster,
     *,
     location: Location = None,
-    now_fn=_local_now,
+    now_fn=local_now,
 ):
     """Evaluate schedule rules once a minute until cancelled.
 

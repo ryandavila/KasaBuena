@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { automationTime } from '#lib/utils/automationTime';
 	import { onMount } from 'svelte';
 	import type {
 		ScheduleAction,
@@ -27,6 +28,7 @@
 
 	// Whether the server has a location set; sunrise/sunset rules can't fire (and
 	// the API rejects creating them) without one, so the composer warns and blocks.
+	const zone = $derived(configStore.config?.timezone);
 	const locationConfigured = $derived(configStore.locationConfigured);
 
 	onMount(() => {
@@ -38,6 +40,10 @@
 		if (!groupStore.loaded) groupStore.load();
 		if (!sceneStore.loaded) sceneStore.load();
 		configStore.load();
+		const refresh = setInterval(() => {
+			if (!document.hidden && !editing) scheduleStore.load();
+		}, 60_000);
+		return () => clearInterval(refresh);
 	});
 
 	// The rule being edited (its id), 'new' while composing, or null when closed.
@@ -57,9 +63,9 @@
 	function defaultAt(): string {
 		// Tomorrow's local date (no in-place mutation, per svelte/prefer-svelte-reactivity),
 		// with a fixed 08:00; the input wants 'YYYY-MM-DDTHH:MM'.
-		const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
-		const pad = (n: number) => String(n).padStart(2, '0');
-		return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T08:00`;
+		const today = automationTime(new Date(), zone).slice(0, 10);
+		const tomorrow = Date.parse(today + 'T00:00:00Z') + 86_400_000;
+		return new Date(tomorrow).toISOString().slice(0, 10) + 'T08:00';
 	}
 
 	function resetForm() {
@@ -193,7 +199,8 @@
 		if (rule.kind === 'sunset') return `Sunset${offsetLabel(rule.offset_minutes)}`;
 		// once — show the local date/time it fires at
 		return rule.at
-			? new Date(rule.at).toLocaleString([], {
+			? new Date(rule.at + 'Z').toLocaleString([], {
+					timeZone: 'UTC',
 					month: 'short',
 					day: 'numeric',
 					hour: '2-digit',
@@ -221,6 +228,7 @@
 
 	function lastFiredLabel(ts: number, result: string): string {
 		const when = new Date(ts * 1000).toLocaleString([], {
+			timeZone: zone ?? undefined,
 			month: 'short',
 			day: 'numeric',
 			hour: '2-digit',
@@ -235,7 +243,7 @@
 	<div class="flex items-center justify-between gap-3">
 		<p class="text-sm text-muted">
 			{scheduleStore.rules.length}
-			{scheduleStore.rules.length === 1 ? 'schedule' : 'schedules'}
+			{scheduleStore.rules.length === 1 ? 'schedule' : 'schedules'} · {zone ?? 'Server local time'}
 		</p>
 		{#if editing !== 'new'}
 			<button
@@ -308,6 +316,17 @@
 							<p class="mt-0.5 truncate text-sm text-muted">
 								{detailLine(rule)}
 							</p>
+							{#if rule.enabled}
+								<p class="mt-1 text-xs text-accent-ink">
+									{#if rule.next_run}
+										Next run <time datetime={rule.next_run}>
+											{rule.next_run.slice(0, 10)} · {rule.next_run.slice(11, 16)}
+										</time>
+									{:else}
+										No upcoming run
+									{/if}
+								</p>
+							{/if}
 							{#if rule.last_fired}
 								<p class="mt-0.5 truncate text-xs text-faint">
 									{lastFiredLabel(rule.last_fired.ts, rule.last_fired.result)}

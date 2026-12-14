@@ -3,4 +3,4 @@
 # docker compose -f compose.yml -f compose.ghcr.yml up -d --no-build
 services:
   kasabuena:
-    image: ghcr.io/ryandavila/kasabuena:${KASABUENA_IMAGE_TAG:-1.1.0} # x-release-please-version
+    image: ghcr.io/ryandavila/kasabuena:${KASABUENA_IMAGE_TAG:-1.1.1} # x-release-please-version

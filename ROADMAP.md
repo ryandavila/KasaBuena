@@ -55,6 +55,7 @@ and [release and recovery guide](docs/publishing.md).
   Local `just ci-lint` passed with actionlint 1.7.12 and ShellCheck.
 - [ ] **7. Limit redundant runs.** Cancel superseded PR checks and set job
   timeouts. Preserve in-flight release and publication jobs.
+  PR concurrency uses the PR number. Other CI calls use unique run IDs. All runner jobs have timeouts.
 - [ ] **8. Save failure evidence.** Upload Playwright traces from
   `web/build/.playwright`, screenshots and test reports on failure. Verify
   that hidden directories are included and set a short retention period.

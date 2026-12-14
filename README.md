@@ -1,5 +1,9 @@
 # KasaBuena
 
+> **KasaBuena 1.0.x reached end of life on December 14, 2026.** Security
+> fixes, backports and weekly scans have ended for 1.0. Its Git and image
+> tags remain available for historical use. [Upgrade to 1.1.2](#upgrade-from-10-to-112).
+
 A modern, containerized web app for controlling TP-Link Kasa smart home devices
 on your local network — no cloud account required.
 
@@ -102,6 +106,41 @@ cd KasaBuena
 uv sync
 just run          # builds the frontend, then serves it from the API at :8080
 ```
+
+## Upgrade from 1.0 to 1.1.2
+
+1. Download the configuration and energy history backups from Settings.
+   Stop the service with your existing Compose files, for example
+   `docker compose down`. Keep a private backup of `.env` and the complete
+   `data/` and `logs/` directories while stopped, including SQLite sidecar files.
+2. Update the checkout to [v1.1.2](https://github.com/ryandavila/KasaBuena/releases/tag/v1.1.2)
+   or use its Compose files in the same deployment directory. Preserve your
+   networking settings. Replace any old shell or `.env` image pin with
+   `KASABUENA_IMAGE_TAG=1.1.2`.
+3. The new container runs without root and has a read-only root filesystem.
+   On Linux, run `id -u` and `id -g` as the non-root deployment user. Set
+   `KASABUENA_UID` and `KASABUENA_GID` in `.env` to those numeric values
+   (both default to 1000). Check write access to both directories and their
+   contents, including the database and existing log files. If 1.0 left
+   root-owned files, verify that these paths contain only KasaBuena state,
+   then run `sudo chown -R "$(id -u):$(id -g)" ./data ./logs` from the
+   deployment directory as that user. Leave other paths and permissions intact.
+4. Start the prebuilt image and check its health.
+
+   ```bash
+   docker compose -f compose.yml -f compose.ghcr.yml pull
+   docker compose -f compose.yml -f compose.ghcr.yml up -d --no-build --wait
+   curl -fsS http://localhost:8080/api/ready
+   ```
+
+5. Confirm devices, rooms, schedules, timezone and energy history in the UI.
+   If startup fails, check the Compose logs and mount ownership before retrying.
+   Keep the offline backup until you verify the upgrade.
+
+For a source installation, stop the server and back up the same files.
+Update to v1.1.2, use Python 3.15.3 or later, run `uv sync --locked` and
+`(cd web && bun install --frozen-lockfile)`, then `just run`. Check the same
+data and schedules after startup.
 
 ## Upgrading from Kasa-Nice
 

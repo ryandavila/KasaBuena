@@ -20,7 +20,7 @@ the major version.
    version and builds a multi-platform image. The runner starts each platform
    (AMD64 natively and ARM64 under QEMU) and checks the architecture, readiness,
    API and frontend. Both tests must pass before it pushes the tested image to
-   `ghcr.io/ryandavila/kasabuena` with tags `X.Y.Z`, `X.Y` and `latest`.
+   `ghcr.io/ryandavila/kasabuena` with tag `X.Y.Z` and eligible aliases.
    The GitHub release can appear before the images are available.
 
 Before enabling this workflow, set the Actions secret `RELEASE_PR_TOKEN`
@@ -42,9 +42,11 @@ repository and public for anonymous pulls.
   or use `linux/arm64` on a compatible host.
 - If a release exists but the image failed, rerun its failed publishing job.
   If dispatch failed, use the existing tag, for example
-  `gh workflow run publish.yml --ref vX.Y.Z -f publish=true`. Check that it
-  is the newest stable release first. Republishing an older version moves
-  `latest` backwards. A branch cannot publish, even with the input enabled.
+  `gh workflow run publish.yml --ref vX.Y.Z -f publish=true`. The publisher serializes writes across versions.
+  It verifies and reuses an existing exact tag for the same revision.
+  Only the highest stable version advances `latest`, and only the highest
+  patch on each line advances `X.Y`. Keep this workflow the sole writer.
+  A branch cannot publish, even with the input enabled.
 - Verify the multi-platform image with
   `docker buildx imagetools inspect ghcr.io/ryandavila/kasabuena:X.Y.Z`.
   Manually pushed stable tags also trigger publishing. Never move existing tags.

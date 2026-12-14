@@ -14,7 +14,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: publish-${{ github.ref }}
+  group: publish-ghcr
+  queue: max
   cancel-in-progress: false
 
 jobs:
@@ -66,8 +67,6 @@ jobs:
           images: ghcr.io/ryandavila/kasabuena
           tags: |
             type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ steps.version.outputs.publish == 'true' }}
             type=raw,value=validation,enable=${{ steps.version.outputs.publish != 'true' }}
           labels: |
             org.opencontainers.image.source=https://github.com/ryandavila/KasaBuena
@@ -116,7 +115,6 @@ jobs:
       - name: Push and verify tested images
         if: steps.version.outputs.publish == 'true'
         env:
-          TAGS: ${{ steps.meta.outputs.tags }}
           DIGEST: ${{ steps.build.outputs.digest }}
         run: |
           PATH="$(go env GOPATH)/bin:$PATH"

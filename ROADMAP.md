@@ -43,6 +43,7 @@ and [release and recovery guide](docs/publishing.md).
 - [ ] **4. Prevent tag downgrades.** Ensure older releases and overlapping runs
   cannot move `latest` or `X.Y` backwards. Test numeric version ordering,
   backports and reruns. Keep exact version tags immutable.
+  Serialized registry writes and tested numeric ordering, backports and exact-tag recovery.
 - [ ] **5. Pin GitHub Actions.** Use full commit SHAs with readable version
   comments. Confirm [Renovate](renovate.json) can propose updates.
 

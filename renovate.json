@@ -34,7 +34,7 @@
     {
       "matchManagers": ["pep621"],
       "matchPackageNames": ["ty"],
-      "allowedVersions": ">=1.0,<1.1"
+      "allowedVersions": ">=1.5,<1.6"
     },
     {
       "matchManagers": ["bun"],

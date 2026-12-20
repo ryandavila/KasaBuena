@@ -6,13 +6,13 @@ over a small REST API and polls for live device state.
 
 Built with Svelte 5 (runes), Tailwind CSS v4, and `@sveltejs/adapter-static`.
 
-Keep TypeScript 6 installed for `typescript-eslint`. The `bun run check` script
-uses the native TypeScript 7.1 checker through the `@typescript/native` alias.
-The content mapper in `tsconfig.json` lets it check `.svelte` files.
+SvelteKit and `svelte-check` share TypeScript 7.1. The content mapper in
+`tsconfig.json` lets TypeScript check `.svelte` files.
 
 ## Develop
 
-Install dependencies and start the dev server (Vite, port 5173):
+Use Node 26 for SvelteKit's TypeScript compiler API and Bun for package
+management. Install dependencies and start the dev server (Vite, port 5173):
 
 ```sh
 bun install
@@ -41,8 +41,8 @@ In production the FastAPI backend serves `web/build` and owns everything under
 
 ```sh
 bun run check      # svelte-check (type + a11y)
-bun run lint       # prettier + eslint
-bun run format     # apply prettier
+bun run lint       # check formatting with Oxfmt and lint with Oxlint
+bun run format     # apply Oxfmt, including Svelte and Tailwind class sorting
 ```
 
 ## Layout

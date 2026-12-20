@@ -91,6 +91,6 @@
 	class={cls}
 	aria-hidden="true"
 >
-	<!-- eslint-disable-next-line svelte/no-at-html-tags -- PATHS is a static, in-module constant -->
+	<!-- PATHS contains only static SVG markup defined in this module. -->
 	{@html PATHS[name]}
 </svg>

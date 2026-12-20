@@ -9,7 +9,13 @@ while IFS= read -r -d '' file; do
             git show ":$file" | uv run --locked ruff format --check --stdin-filename "$file" -
             ;;
         web/*.ts|web/*.svelte|web/*.js|web/*.css|web/*.json)
-            git show ":$file" | (cd web && ./node_modules/.bin/prettier --check --stdin-filepath "${file#web/}")
+            # Oxfmt writes formatted stdin to stdout. Compare it with the staged file.
+            git show ":$file" |
+                (cd web && ./node_modules/.bin/oxfmt --stdin-filepath "${file#web/}") |
+                diff -u <(git show ":$file") - || {
+                    echo "Formatting check failed for $file" >&2
+                    exit 1
+                }
             ;;
         scripts/*.sh|.githooks/pre-commit)
             git show ":$file" | shellcheck -

@@ -18,9 +18,8 @@ pending work when the app is active.
 - GitHub vulnerability alerts bypass the weekly window and open for review
   on the next Renovate run. Keep Dependabot alerts enabled.
 - Keep both Python development dependency lists and Renovate on ty 1.5.x.
-- Keep TypeScript 6 for `typescript-eslint` until it supports TypeScript 7.
-  The native checker uses TypeScript 7.1 or later through the
-  `@typescript/native` alias and `@sveltejs/ts-content-mapper`.
+- SvelteKit and `svelte-check` use the same TypeScript 7.1+ installation.
+  Keep `@sveltejs/ts-content-mapper` configured to check Svelte components.
 
 Run `just ci`, `just e2e` and `just docker-smoke` to reproduce the checks.
 CI installs from both committed lockfiles. To update dependencies locally,

@@ -1,5 +1,7 @@
 # Stage 1: build the SvelteKit frontend into a static SPA (web/build).
-FROM oven/bun:1.4.5 AS web
+# TypeScript 7's compiler API needs Node for SvelteKit sync. Bun installs the lockfile.
+FROM node:26-slim AS web
+COPY --from=oven/bun:1.4.5 /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /web
 COPY web/package.json web/bun.lock ./
 RUN bun install --frozen-lockfile

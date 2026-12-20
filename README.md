@@ -341,7 +341,7 @@ a cooldown rather than fighting it.
 │   └── …                 # stores, scheduler, alerts, energy history, schemas
 ├── web/                  # SvelteKit frontend (Svelte 5, Tailwind v4, bun)
 ├── tests/                # pytest suite (python-kasa is faked; no devices needed)
-├── Dockerfile            # Multi-stage: bun builds web/, Python serves it
+├── Dockerfile            # Bun installs dependencies, Node builds web/, Python serves it
 └── compose.yml           # Docker Compose
 ```
 
@@ -349,9 +349,9 @@ a cooldown rather than fighting it.
 
 See the [project roadmap](ROADMAP.md) for planned CI/CD improvements.
 
-Prerequisites: Python 3.15.3+, [uv](https://docs.astral.sh/uv/),
-[bun](https://bun.sh/), [just](https://just.systems) (run `just` to list all
-recipes), and optionally Docker.
+Development uses Python 3.15.3+, [uv](https://docs.astral.sh/uv/),
+[Node.js 26](https://nodejs.org/), [Bun](https://bun.sh/) and
+[just](https://just.systems). Run `just` to list all recipes. Docker is optional.
 
 ```bash
 just setup     # one-time: install Python + frontend deps
@@ -364,6 +364,7 @@ Unprefixed quality commands cover both apps: `format`, `format-check`, `lint`,
 `lint-fix`, and `test`. Formatting and lint fixes are explicit; `lint` and
 `check` do not modify source files. Use `api-*` or `web-*` for one app, such as
 `just api-test -k discovery`, `just web-test`, or `just web-test-watch`.
+The frontend uses Oxfmt for formatting and Oxlint for linting.
 `just typecheck` runs ty 1.5 on `api/` and `tests/`, and svelte-check on the frontend.
 
 `just dev 8090` chooses a different API port; `api-dev` and `web-dev` accept

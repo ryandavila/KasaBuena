@@ -94,7 +94,7 @@
 					{fmt(insights.week.last_week_kwh)} kWh last week
 				</div>
 				{#if weekDelta}
-					{@const up = weekDelta.diff >= 0}
+					{const up = $derived(weekDelta.diff >= 0)}
 					<span
 						class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold {up
 							? 'bg-red-500/10 text-red-500'

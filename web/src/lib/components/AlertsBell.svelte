@@ -6,7 +6,7 @@
 	import { deviceStore } from '#lib/stores/devices.svelte';
 
 	// Local dropdown state. The bell lives in the header; the panel is anchored to
-	// it and closes on an outside click or Escape (the dismissable action).
+	// it and closes on an outside click or Escape (the dismissable attachment).
 	let open = $state(false);
 
 	// Only metered, reachable devices can have a wattage threshold; an unreachable
@@ -49,7 +49,7 @@
 	});
 </script>
 
-<div class="relative" use:dismissable={() => (open = false)}>
+<div class="relative" {@attach dismissable(() => (open = false))}>
 	<button
 		type="button"
 		onclick={toggle}
@@ -98,7 +98,7 @@
 				{:else}
 					<ul class="divide-y divide-line">
 						{#each alertStore.alerts as alert (alert.id)}
-							{@const meta = META[alert.type]}
+							{const meta = $derived(META[alert.type])}
 							<li class="flex items-start gap-2.5 px-4 py-2.5">
 								<span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {meta.dot}" aria-hidden="true"
 								></span>

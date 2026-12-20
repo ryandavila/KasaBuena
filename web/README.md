@@ -6,9 +6,9 @@ over a small REST API and polls for live device state.
 
 Built with Svelte 5 (runes), Tailwind CSS v4, and `@sveltejs/adapter-static`.
 
-SvelteKit 3 uses the TypeScript 6 compiler API for sync. Keep TypeScript 6.0.3
-installed alongside the native 7.0.2 checker until SvelteKit can use a stable
-TypeScript 7.1 or later.
+Keep TypeScript 6 installed for `typescript-eslint`. The `bun run check` script
+uses the native TypeScript 7.1 checker through the `@typescript/native` alias.
+The content mapper in `tsconfig.json` lets it check `.svelte` files.
 
 ## Develop
 

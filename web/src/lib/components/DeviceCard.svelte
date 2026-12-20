@@ -74,7 +74,7 @@
 	// ── Sleep timer ("turn off in N minutes") ──────────────────────────────────
 	// A quick affordance that schedules a one-shot 'off' rule computed client-side
 	// (the server owns firing, so it works with no browser open). The dropdown
-	// closes on an outside click or Escape via the dismissable action.
+	// closes on an outside click or Escape via the dismissable attachment.
 	const TIMER_PRESETS = [15, 30, 60] as const;
 	let timerOpen = $state(false);
 
@@ -101,11 +101,10 @@
 {:else}
 	<article
 		class="animate-rise group relative overflow-hidden rounded-card border p-5 transition-all duration-500
-			{live ? 'border-accent/40 bg-surface' : 'border-line bg-surface/70'}"
+			{live ? 'border-accent/40 bg-surface' : 'border-line bg-surface/70'} {busy ? 'opacity-70' : ''}"
 		style="animation-delay: {delay}ms; {live
 			? 'box-shadow: 0 1px 0 0 var(--accent-soft), 0 18px 40px -28px var(--glow);'
 			: ''}"
-		class:opacity-70={busy}
 	>
 		<!-- energized wash -->
 		<div
@@ -124,7 +123,7 @@
 			<div class="min-w-0 grow">
 				{#if editingTitle}
 					<input
-						use:focusSelect
+						{@attach focusSelect}
 						bind:value={titleDraft}
 						aria-label="Rename {device.alias}"
 						maxlength="60"
@@ -169,7 +168,7 @@
 			<div class="flex shrink-0 items-center gap-2">
 				{#if live}
 					<!-- Sleep timer: schedule a one-shot "turn off in N min" (server-side). -->
-					<div class="relative" use:dismissable={() => (timerOpen = false)}>
+					<div class="relative" {@attach dismissable(() => (timerOpen = false))}>
 						<button
 							type="button"
 							onclick={() => (timerOpen = !timerOpen)}
@@ -250,7 +249,7 @@
 					<li class="group/outlet flex items-center justify-between gap-3 py-2.5">
 						{#if editingChildId === child.id}
 							<input
-								use:focusSelect
+								{@attach focusSelect}
 								bind:value={childDraft}
 								aria-label="Rename {child.alias}"
 								maxlength="60"

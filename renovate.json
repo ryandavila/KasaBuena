@@ -34,12 +34,7 @@
     {
       "matchManagers": ["pep621"],
       "matchPackageNames": ["ty"],
-      "allowedVersions": ">=1.0,<1.1"
-    },
-    {
-      "matchManagers": ["bun"],
-      "matchDepNames": ["typescript"],
-      "allowedVersions": "<7 || >=7.1.0"
+      "allowedVersions": ">=1.5,<1.6"
     },
     {
       "matchManagers": ["pep621", "bun", "dockerfile"],

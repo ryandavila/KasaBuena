@@ -126,7 +126,7 @@
 		{/if}
 		<EnergyInsights {energyRate} {currency} />
 		{#each meters as device (device.id)}
-			{@const u = usage[device.id]}
+			{const u = $derived(usage[device.id])}
 			<section class="rounded-card border border-line bg-surface/70 p-5 sm:p-6">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex items-center gap-3">
@@ -193,7 +193,7 @@
 					</div>
 
 					<!-- Recorded history: persisted beyond what the device itself remembers. -->
-					{@const h = history[device.id]}
+					{const h = $derived(history[device.id])}
 					{#if h && (h.samples.length > 1 || h.daily.length)}
 						<div class="mt-6 border-t border-line pt-6">
 							<div class="mb-4 flex items-center gap-2">

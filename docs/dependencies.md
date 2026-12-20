@@ -17,9 +17,9 @@ pending work when the app is active.
   checkout's Python pin. Check the Ruff target and classifier on minor upgrades.
 - GitHub vulnerability alerts bypass the weekly window and open for review
   on the next Renovate run. Keep Dependabot alerts enabled.
-- Keep ty on the requested 1.0 series. The main TypeScript package skips 7.0
-  because SvelteKit requires 7.1 or later for its native API. The separate
-  native checker can still receive 7.0 patches.
+- Keep both Python development dependency lists and Renovate on ty 1.5.x.
+- SvelteKit and `svelte-check` use the same TypeScript 7.1+ installation.
+  Keep `@sveltejs/ts-content-mapper` configured to check Svelte components.
 
 Run `just ci`, `just e2e` and `just docker-smoke` to reproduce the checks.
 CI installs from both committed lockfiles. To update dependencies locally,

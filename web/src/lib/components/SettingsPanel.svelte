@@ -59,7 +59,7 @@
 	immediately close the modal again (the button lives outside a `position:
 	fixed` overlay's own DOM subtree otherwise).
 -->
-<div use:dismissable={close}>
+<div {@attach dismissable(close)}>
 	<button
 		type="button"
 		onclick={() => (open = true)}

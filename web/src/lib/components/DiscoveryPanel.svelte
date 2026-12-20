@@ -174,7 +174,6 @@
 											{host.reason.replaceAll('_', ' ')} — {host.detail}
 											{#if host.encrypt_type === 'TPAP'}
 												<!-- Static help asset, not a SvelteKit route. -->
-												<!-- eslint-disable svelte/no-navigation-without-resolve -->
 												<a
 													class="text-accent-ink underline"
 													href={`${asset('discovery-help.html')}#tpap`}
@@ -183,7 +182,6 @@
 												>
 													About TPAP
 												</a>
-												<!-- eslint-enable svelte/no-navigation-without-resolve -->
 											{/if}
 										</td>
 									</tr>

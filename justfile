@@ -141,15 +141,15 @@ web-format:
 
 [group('web')]
 web-format-check:
-    cd web && bunx prettier --check .
+    cd web && bunx oxfmt --check .
 
 [group('web')]
 web-lint:
-    cd web && bunx eslint .
+    cd web && bunx oxlint .
 
 [group('web')]
 web-lint-fix:
-    cd web && bunx eslint --fix .
+    cd web && bunx oxlint --fix .
 
 [group('web')]
 web-typecheck:

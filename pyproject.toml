@@ -23,8 +23,8 @@ classifiers = [
 
 dependencies = [
     "python-kasa==0.13.0",
-    "fastapi>=0.168.0",
-    "uvicorn[standard]>=0.56.0",
+    "fastapi>=0.168.3",
+    "uvicorn[standard]>=0.58.0",
     "tzdata==2026.6",
     "pydantic-settings>=2.16.4",
     # Used to POST alert webhooks. Also pulled in by FastAPI's TestClient, but
@@ -35,8 +35,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=9.2.0",
-    "ruff>=0.17.7",
-    "ty==1.0.*",
+    "ruff>=0.17.8",
+    "ty==1.5.*",
 ]
 
 [project.urls]
@@ -78,8 +78,8 @@ packages = ["api"]
 
 [dependency-groups]
 dev = [
-    "ruff>=0.17.7",
-    "ty==1.0.*",
+    "ruff>=0.17.8",
+    "ty==1.5.*",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
 ]

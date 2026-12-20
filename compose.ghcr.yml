@@ -5,4 +5,4 @@ services:
   kasabuena:
     # Older releases started through uv, which writes to the root filesystem.
     command: ["/app/.venv/bin/python", "-m", "api.main"]
-    image: ghcr.io/ryandavila/kasabuena:${KASABUENA_IMAGE_TAG:-1.1.2} # x-release-please-version
+    image: ghcr.io/ryandavila/kasabuena:${KASABUENA_IMAGE_TAG:-1.1.3} # x-release-please-version
